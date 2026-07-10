@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClassFlow — Your Routine, Organized</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a0814">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APC Routine">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0a0814;
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-2: rgba(255, 255, 255, 0.07);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --fg: #f5f3ff;
+    --fg-muted: #a9a3c4;
+    --fg-dim: #6b6585;
+    --accent: #a855f7;
+    --accent-2: #ec4899;
+    --accent-3: #22d3ee;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    line-height: 1.5;
+  }
+  /* Animated background orbs */
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(90px);
+    opacity: 0.45; pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, #7c3aed, transparent 70%); top: -220px; left: -120px; animation: float 22s ease-in-out infinite; }
+  .orb-2 { width: 440px; height: 440px; background: radial-gradient(circle, #ec4899, transparent 70%); bottom: -180px; right: -120px; animation: float 26s ease-in-out infinite reverse; }
+  .orb-3 { width: 320px; height: 320px; background: radial-gradient(circle, #06b6d4, transparent 70%); top: 45%; right: 30%; animation: float 30s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(60px, -50px) scale(1.1); }
+    66% { transform: translate(-40px, 40px) scale(0.95); }
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(168,85,247,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,85,247,0.025) 1px, transparent 1px);
+    background-size: 60px 60px; pointer-events: none; z-index: 0;
+  }
+  /* Navigation */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(10, 8, 20, 0.7);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+  }
+  .nav-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem; }
+  .logo-mark {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; color: white; font-size: 1.05rem;
+    box-shadow: 0 8px 24px rgba(168,85,247,0.4);
+  }
+  .nav-links { display: flex; gap: 6px; list-style: none; }
+  .nav-btn {
+    background: transparent; border: 1px solid transparent;
+    color: var(--fg-muted); padding: 10px 18px; border-radius: 10px;
+    cursor: pointer; font-family: inherit; font-size: 0.9rem; font-weight: 500;
+    transition: all 0.2s ease; display: flex; align-items: center; gap: 8px;
+  }
+  .nav-btn:hover { color: var(--fg); background: var(--surface); }
+  .nav-btn.active { color: var(--fg); background: var(--surface-2); border-color: var(--border-strong); }
+  .nav-btn.active i { color: var(--accent); }
+  main { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 48px 32px 80px; }
+  .view { animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  /* Hero */
+  .hero { margin-bottom: 40px; }
+  .hero-greeting {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700; line-height: 1; letter-spacing: -0.02em; margin-bottom: 18px;
+  }
+  .hero-greeting .accent {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-meta { display: flex; align-items: center; gap: 22px; color: var(--fg-muted); font-size: 1rem; flex-wrap: wrap; }
+  .hero-meta-item { display: flex; align-items: center; gap: 8px; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 12px var(--success); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.7); } }
+  /* Stats */
+  .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 44px; }
+  .stat-card {
+    background: var(--surface); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+    position: relative; overflow: hidden; transition: all 0.3s ease;
+  }
+  .stat-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--bar, linear-gradient(90deg, var(--accent), transparent)); }
+  .stat-card.total { --bar: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .stat-card.done { --bar: linear-gradient(90deg, var(--fg-dim), transparent); }
+  .stat-card.live { --bar: linear-gradient(90deg, var(--success), var(--accent-3)); }
+  .stat-card.upcoming { --bar: linear-gradient(90deg, var(--warning), var(--accent-2)); }
+  .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--fg-dim); margin-bottom: 8px; }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 2.5rem; font-weight: 700; line-height: 1; }
+  .stat-sub { font-size: 0.82rem; color: var(--fg-muted); margin-top: 6px; }
+  /* Section header */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 16px; flex-wrap: wrap; }
+  .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+  .section-title-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; color: var(--accent); border: 1px solid var(--border); }
+  /* Class card */
+  .classes-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+  .class-card {
+    background: var(--surface); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 24px;
+    align-items: center; position: relative; overflow: hidden; transition: all 0.3s ease;
+  }
+  .class-card:hover { border-color: var(--border-strong); transform: translateX(4px); }
+  .class-card.live {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), var(--surface));
+    box-shadow: 0 0 50px rgba(52, 211, 153, 0.12);
+  }
+  .class-card.live::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--success); box-shadow: 0 0 20px var(--success); }
+  .class-card.completed { opacity: 0.45; }
+  .class-card.completed .class-time-start { text-decoration: line-through; text-decoration-color: var(--fg-dim); }
+  .class-progress { position: absolute; bottom: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--success), var(--accent-3)); box-shadow: 0 0 14px var(--success); transition: width 1s linear; }
+  .class-time { text-align: center; min-width: 90px; }
+  .class-time-start { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+  .class-time-end { font-size: 0.78rem; color: var(--fg-muted); margin-top: 4px; }
+  .class-time-dur { font-size: 0.68rem; color: var(--fg-dim); margin-top: 8px; padding: 2px 8px; background: var(--surface-2); border-radius: 6px; display: inline-block; }
+  .class-info { min-width: 0; }
+  .class-subject { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .class-code { font-size: 0.7rem; color: var(--accent); font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.05em; padding: 2px 8px; background: rgba(168,85,247,0.12); border-radius: 6px; font-weight: 500; }
+  .class-meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.85rem; color: var(--fg-muted); }
+  .class-meta-item { display: flex; align-items: center; gap: 6px; }
+  .class-meta-item i { color: var(--fg-dim); width: 14px; }
+  .class-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 6px; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .badge-theory { background: rgba(168,85,247,0.15); color: #c084fc; }
+  .badge-lab { background: rgba(34,211,238,0.15); color: #67e8f9; }
+  .badge-tutorial { background: rgba(251,191,36,0.15); color: #fcd34d; }
+  .badge-project { background: rgba(249,115,115,0.15); color: #fca5a5; }
+  .badge-seminar { background: rgba(52,211,153,0.15); color: #6ee7b7; }
+  .class-status { text-align: right; min-width: 150px; }
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .status-live { background: var(--success); color: #042f1a; }
+  .status-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #042f1a; animation: pulse 1.5s infinite; }
+  .status-upcoming { background: var(--surface-2); color: var(--fg-muted); border: 1px solid var(--border-strong); }
+  .status-completed { background: rgba(107,101,133,0.2); color: var(--fg-dim); }
+  .countdown { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; color: var(--fg-muted); font-weight: 500; }
+  .countdown.live { color: var(--success); font-weight: 600; }
+  /* CTA */
+  .cta-group { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.25s ease; border: 1px solid transparent; text-decoration: none; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #7c3aed); color: white; box-shadow: 0 8px 24px rgba(168,85,247,0.3); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(168,85,247,0.45); }
+  .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--fg); }
+  .btn-secondary:hover { background: var(--surface-2); transform: translateY(-2px); }
+  /* Day tabs */
+  .day-tabs { display: flex; gap: 8px; margin-bottom: 32px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  .day-tabs::-webkit-scrollbar { height: 6px; }
+  .day-tabs::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+  .day-tab {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--fg-muted); padding: 14px 22px; border-radius: 12px;
+    cursor: pointer; font-family: inherit; font-size: 0.9rem; font-weight: 500;
+    white-space: nowrap; transition: all 0.2s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 110px;
+  }
+  .day-tab:hover { color: var(--fg); border-color: var(--border-strong); }
+  .day-tab.active { background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.12)); border-color: var(--accent); color: var(--fg); }
+  .day-tab-name { font-weight: 600; font-size: 0.92rem; }
+  .day-tab-count { font-size: 0.7rem; color: var(--fg-dim); }
+  .day-tab.active .day-tab-count { color: var(--accent); }
+  .day-tab.today { position: relative; }
+  .day-tab.today::after { content: ''; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+  /* Routine grid */
+  .routine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .routine-card {
+    background: var(--surface); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+  .routine-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+  .routine-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 12px; }
+  .routine-time { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; font-weight: 600; }
+  .routine-duration { font-size: 0.72rem; color: var(--fg-dim); margin-top: 3px; }
+  .routine-subject { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 600; margin-bottom: 6px; }
+  .routine-code { font-size: 0.72rem; color: var(--accent); font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.05em; margin-bottom: 14px; }
+  .routine-details { display: grid; gap: 8px; font-size: 0.85rem; color: var(--fg-muted); }
+  .routine-detail { display: flex; align-items: center; gap: 10px; }
+  .routine-detail i { width: 16px; color: var(--fg-dim); }
+  /* Guide */
+  .guide-container { max-width: 920px; margin: 0 auto; }
+  .guide-hero {
+    text-align: center; margin-bottom: 56px; padding: 56px 28px;
+    background: var(--surface); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 24px;
+    position: relative; overflow: hidden;
+  }
+  .guide-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(168,85,247,0.18), transparent 70%); pointer-events: none; }
+  .guide-hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700; line-height: 1.1; margin-bottom: 16px; position: relative; }
+  .guide-hero p { color: var(--fg-muted); font-size: 1.08rem; max-width: 620px; margin: 0 auto; position: relative; }
+  .guide-section { margin-bottom: 44px; }
+  .guide-section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 600; margin-bottom: 18px; display: flex; align-items: center; gap: 14px; }
+  .guide-section-title .num { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; font-size: 0.95rem; color: white; font-weight: 700; }
+  .guide-content { background: var(--surface); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 16px; padding: 28px; color: var(--fg-muted); line-height: 1.75; }
+  .guide-content p { margin-bottom: 12px; }
+  .guide-content p:last-child { margin-bottom: 0; }
+  .guide-content strong { color: var(--fg); font-weight: 600; }
+  .code-structure { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 18px; }
+  .code-part { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .code-part-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--fg-dim); margin-bottom: 6px; }
+  .code-part-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .code-part-desc { font-size: 0.82rem; color: var(--fg-muted); }
+  .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 18px; }
+  .type-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; border-left: 3px solid var(--accent); }
+  .type-card.theory { border-left-color: #c084fc; }
+  .type-card.lab { border-left-color: #67e8f9; }
+  .type-card.tutorial { border-left-color: #fcd34d; }
+  .type-card.project { border-left-color: #fca5a5; }
+  .type-card.seminar { border-left-color: #6ee7b7; }
+  .type-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .type-card-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 0.85rem; }
+  .type-card.theory .type-card-icon { background: rgba(168,85,247,0.15); color: #c084fc; }
+  .type-card.lab .type-card-icon { background: rgba(34,211,238,0.15); color: #67e8f9; }
+  .type-card.tutorial .type-card-icon { background: rgba(251,191,36,0.15); color: #fcd34d; }
+  .type-card.project .type-card-icon { background: rgba(249,115,115,0.15); color: #fca5a5; }
+  .type-card.seminar .type-card-icon { background: rgba(52,211,153,0.15); color: #6ee7b7; }
+  .type-card-title { font-weight: 600; color: var(--fg); font-family: 'Space Grotesk', sans-serif; }
+  .type-card-desc { font-size: 0.85rem; color: var(--fg-muted); line-height: 1.55; }
+  .note-list { list-style: none; margin-top: 14px; }
+  .note-list li { padding: 12px 0 12px 32px; border-bottom: 1px solid var(--border); position: relative; color: var(--fg-muted); }
+  .note-list li:last-child { border-bottom: none; }
+  .note-list li::before { content: ''; position: absolute; left: 0; top: 16px; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .note-list li::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; left: 5px; top: 17px; font-size: 0.6rem; color: white; }
+  .note-list li strong { color: var(--fg); }
+  /* Empty state */
+  .empty-state { text-align: center; padding: 80px 24px; color: var(--fg-muted); }
+  .empty-state-icon { font-size: 4rem; color: var(--fg-dim); margin-bottom: 18px; }
+  .empty-state h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--fg); margin-bottom: 8px; }
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--surface-2); backdrop-filter: blur(20px); border: 1px solid var(--border-strong); color: var(--fg); padding: 14px 24px; border-radius: 12px; font-size: 0.9rem; box-shadow: 0 20px 40px rgba(0,0,0,0.4); z-index: 1000; opacity: 0; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 12px 16px; }
+    main { padding: 28px 16px 60px; }
+    .nav-links { gap: 2px; }
+    .nav-btn { padding: 8px 12px; font-size: 0.85rem; }
+    .nav-btn span { display: none; }
+    .class-card { grid-template-columns: 1fr; gap: 16px; padding: 18px; }
+    .class-time { display: flex; align-items: center; gap: 14px; text-align: left; }
+    .class-time-end { margin-top: 0; }
+    .class-status { text-align: left; }
+    .hero-greeting { font-size: 2.4rem; }
+    .guide-content { padding: 20px; }
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">
+        <div class="logo-mark"><i class="fa-solid fa-graduation-cap"></i></div>
+        <span>ClassFlow</span>
+      </div>
+      <ul class="nav-links">
+        <li><button class="nav-btn active" data-view="today"><i class="fa-solid fa-house"></i><span>Today</span></button></li>
+        <li><button class="nav-btn" data-view="full"><i class="fa-solid fa-calendar-days"></i><span>Routine</span></button></li>
+        <li><button class="nav-btn" data-view="guide"><i class="fa-solid fa-circle-info"></i><span>Guide</span></button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <section id="today-view" class="view">
+      <div class="hero">
+        <h1 class="hero-greeting">Good <span class="accent" id="greeting-time">morning</span></h1>
+        <div class="hero-meta">
+          <div class="hero-meta-item"><i class="fa-regular fa-calendar"></i><span id="current-date">Loading…</span></div>
+          <div class="hero-meta-item"><i class="fa-regular fa-clock"></i><span id="current-time">--:--:--</span></div>
+          <div class="hero-meta-item"><span class="live-dot"></span><span id="day-name">Loading…</span></div>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="stats-bar"></div>
+
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="section-title-icon"><i class="fa-solid fa-list-check"></i></span>
+          Today's Classes
+        </h2>
+      </div>
+
+      <div class="classes-list" id="today-classes"></div>
+
+      <div class="cta-group">
+        <button class="btn btn-primary" onclick="switchView('full')">
+          <i class="fa-solid fa-calendar-days"></i> See Full Routine
+        </button>
+        <button class="btn btn-secondary" onclick="switchView('guide')">
+          <i class="fa-solid fa-circle-question"></i> What does this routine mean?
+        </button>
+      </div>
+    </section>
+
+    <section id="full-view" class="view" hidden>
+      <div class="hero">
+        <h1 class="hero-greeting">Full <span class="accent">Weekly Routine</span></h1>
+        <p style="color: var(--fg-muted); font-size: 1.05rem; max-width: 620px;">
+          Your complete class schedule for the week. Pick any day to view its classes, timings, and locations.
+        </p>
+      </div>
+
+      <div class="day-tabs" id="day-tabs"></div>
+      <div class="routine-grid" id="routine-grid"></div>
+    </section>
+
+    <section id="guide-view" class="view" hidden>
+      <div class="guide-container">
+        <div class="guide-hero">
+          <h1>Understanding Your <span style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent;">Routine</span></h1>
+          <p>A complete guide to reading your class schedule, decoding subject codes, and making the most of your academic week.</p>
+        </div>
+
+        <div class="guide-section">
+          <h2 class="guide-section-title"><span class="num">1</span> How to Read the Routine</h2>
+          <div class="guide-content">
+            <p>Your routine is organized <strong>day-by-day</strong>, with each class showing four key pieces of information: <strong>subject name</strong>, <strong>subject code</strong>, <strong>teacher</strong>, and <strong>room</strong>. Each class also displays its start time, end time, and total duration.</p>
+            <p>On the <strong>Today</strong> page, every class is color-coded by status: <span style="color: var(--fg-dim);">greyed out</span> means completed, <span style="color: var(--success);">green glow</span> means happening right now, and normal means upcoming. A live countdown under each class tells you exactly how long until it starts or ends.</p>
+            <p>The <strong>Full Routine</strong> tab shows the entire week at a glance — tap any day at the top to switch between them.</p>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2 class="guide-section-title"><span class="num">2</span> Decoding Subject Codes</h2>
+          <div class="guide-content">
+            <p>Every subject has a unique code like <strong style="color: var(--accent);">PLS-DSC</strong>. Here's what each part means for NEP courses:</p>
+            <div class="code-structure">
+              <div class="code-part">
+                <div class="code-part-label">Department</div>
+                <div class="code-part-value">PLS</div>
+                <div class="code-part-desc">Political Science</div>
+              </div>
+              <div class="code-part">
+                <div class="code-part-label">Category</div>
+                <div class="code-part-value">DSC</div>
+                <div class="code-part-desc">Discipline Specific Core</div>
+              </div>
+              <div class="code-part">
+                <div class="code-part-label">Department</div>
+                <div class="code-part-value">HMD</div>
+                <div class="code-part-desc">Human Development</div>
+              </div>
+              <div class="code-part">
+                <div class="code-part-label">Category</div>
+                <div class="code-part-value">MDC</div>
+                <div class="code-part-desc">Multidisciplinary Course</div>
+              </div>
+            </div>
+            <p style="margin-top: 18px;">Common categories in your routine: <strong>DSC</strong> (Core Subject), <strong>SEC</strong> (Skill Enhancement), <strong>MDC</strong> (Multidisciplinary), <strong>AEC</strong> (Ability Enhancement), <strong>VAC</strong> (Value Added).</p>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2 class="guide-section-title"><span class="num">3</span> Types of Classes</h2>
+          <div class="guide-content">
+            <p>The routine includes five types of sessions, each with a different purpose and color badge:</p>
+            <div class="type-grid">
+              <div class="type-card theory">
+                <div class="type-card-header">
+                  <div class="type-card-icon"><i class="fa-solid fa-book"></i></div>
+                  <div class="type-card-title">Theory</div>
+                </div>
+                <div class="type-card-desc">Traditional lecture where the instructor explains concepts. Take notes, ask questions, and prepare for exams based on these sessions.</div>
+              </div>
+              <div class="type-card lab">
+                <div class="type-card-header">
+                  <div class="type-card-icon"><i class="fa-solid fa-flask"></i></div>
+                  <div class="type-card-title">Lab</div>
+                </div>
+                <div class="type-card-desc">Hands-on practical session in the computer or science lab. Attendance is usually mandatory and contributes heavily to internal marks.</div>
+              </div>
+              <div class="type-card tutorial">
+                <div class="type-card-header">
+                  <div class="type-card-icon"><i class="fa-solid fa-users"></i></div>
+                  <div class="type-card-title">Tutorial / Lib</div>
+                </div>
+                <div class="type-card-desc">Small-group problem-solving or independent library study session. Work through exercises and complete assignments.</div>
+              </div>
+              <div class="type-card project">
+                <div class="type-card-header">
+                  <div class="type-card-icon"><i class="fa-solid fa-code"></i></div>
+                  <div class="type-card-title">Project</div>
+                </div>
+                <div class="type-card-desc">Dedicated time for group or individual project work. Use this to collaborate, build, and demo your semester project.</div>
+              </div>
+              <div class="type-card seminar">
+                <div class="type-card-header">
+                  <div class="type-card-icon"><i class="fa-solid fa-microphone"></i></div>
+                  <div class="type-card-title">Seminar</div>
+                </div>
+                <div class="type-card-desc">Presentation or guest talk. Often held in the auditorium — bring a notebook and participate in discussions.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2 class="guide-section-title"><span class="num">4</span> Time Slots & Breaks</h2>
+          <div class="guide-content">
+            <p>Each class runs for <strong>60 minutes</strong>. The standard daily schedule mapped to the APC routine is:</p>
+            <ul class="note-list">
+              <li><strong>09:00 – 10:00</strong> → 1st Period</li>
+              <li><strong>10:00 – 11:00</strong> → 2nd Period</li>
+              <li><strong>11:00 – 12:00</strong> → 3rd Period</li>
+              <li><strong>12:00 – 13:00</strong> → 4th Period</li>
+              <li><strong>13:00 – 14:00</strong> → 5th Period (Afternoon)</li>
+            </ul>
+            <p style="margin-top: 14px;">Make sure to reach your next class <strong>5 minutes early</strong> — teachers often lock the door once the lecture begins.</p>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2 class="guide-section-title"><span class="num">5</span> Important Notes</h2>
+          <div class="guide-content">
+            <ul class="note-list">
+              <li><strong>Attendance:</strong> Most courses require a minimum of 75% attendance to be eligible for the final exam. Labs often require 80%.</li>
+              <li><strong>Room changes:</strong> Always check the notice board before heading to class — rooms may change due to events or maintenance.</li>
+              <li><strong>Make-up classes:</strong> Sometimes scheduled on Saturdays or during free periods. They will be announced at least 24 hours in advance.</li>
+              <li><strong>Holidays:</strong> National holidays and institute observances will pause the routine. Check the academic calendar for the full list.</li>
+              <li><strong>Lab requirements:</strong> Bring your lab record book, observation notebook, and required equipment. Many labs do not admit latecomers.</li>
+              <li><strong>Electives:</strong> Open electives (like AI/ML on Wednesdays) may have students from multiple departments — arrive early for seating.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2 class="guide-section-title"><span class="num">6</span> Tips to Make the Most of Your Week</h2>
+          <div class="guide-content">
+            <p><strong>Use the countdown.</strong> The Today page shows exactly how long until your next class — use those gaps wisely for quick revision or a snack.</p>
+            <p><strong>Plan around labs.</strong> Labs are longer and more demanding. Don't schedule heavy personal work right after a lab session.</p>
+            <p><strong>Batch your assignments.</strong> Group similar subject work on the same day you have that subject's class — it helps reinforce what you just learned.</p>
+            <p><strong>Track the live class.</strong> When a class is marked <span style="color: var(--success); font-weight: 600;">LIVE NOW</span>, you can see how much time is left before it ends, so you know when to wrap up.</p>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 48px;">
+          <button class="btn btn-primary" onclick="switchView('today')">
+            <i class="fa-solid fa-arrow-left"></i> Back to Today's Routine
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toast-msg"></span></div>
+
+<script src="routine-data.js"></script>
+<script>
+  /* Routine data now lives in routine-data.js so index.html's widget and this
+     page always read the exact same schedule. */
+  const routine = window.ROUTINE;
+  const dayOrder = window.DAY_ORDER;
+  const typeIcons = { theory: 'fa-book', lab: 'fa-flask', tutorial: 'fa-users', project: 'fa-code', seminar: 'fa-microphone' };
+
+  /* ============ TIME HELPERS ============ */
+  function parseTime(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+  function formatTime(t) {
+    const [h, m] = t.split(':').map(Number);
+    const period = h >= 12 ? 'PM' : 'AM';
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+    return `${hour12}:${String(m).padStart(2, '0')} ${period}`;
+  }
+  function getDuration(start, end) {
+    const mins = parseTime(end) - parseTime(start);
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  }
+  function getCurrentDayName() { return dayOrder[new Date().getDay()]; }
+  function nowInMinutes() {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+  }
+  function getClassStatus(cls, now) {
+    const s = parseTime(cls.start), e = parseTime(cls.end);
+    if (now < s) return 'upcoming';
+    if (now >= s && now < e) return 'live';
+    return 'completed';
+  }
+  function getCountdown(cls, now) {
+    const s = parseTime(cls.start), e = parseTime(cls.end);
+    if (now < s) {
+      const diff = Math.max(0, s - now);
+      const h = Math.floor(diff / 60), m = Math.floor(diff % 60), sec = Math.floor((diff * 60) % 60);
+      if (h > 0) return `Starts in ${h}h ${m}m ${sec}s`;
+      if (m > 0) return `Starts in ${m}m ${sec}s`;
+      return `Starts in ${sec}s`;
+    }
+    if (now >= s && now < e) {
+      const diff = e - now;
+      const h = Math.floor(diff / 60), m = Math.floor(diff % 60), sec = Math.floor((diff * 60) % 60);
+      if (h > 0) return `Ends in ${h}h ${m}m ${sec}s`;
+      if (m > 0) return `Ends in ${m}m ${sec}s`;
+      return `Ends in ${sec}s`;
+    }
+    return 'Class ended';
+  }
+  function getProgress(cls, now) {
+    const s = parseTime(cls.start), e = parseTime(cls.end);
+    if (now < s || now >= e) return 0;
+    return ((now - s) / (e - s)) * 100;
+  }
+
+  /* ============ VIEW SWITCHING ============ */
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(v => v.hidden = true);
+    document.getElementById(view + '-view').hidden = false;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (view === 'full') renderFullView(activeDay);
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  /* ============ TODAY VIEW ============ */
+  function renderTodayView() {
+    const today = getCurrentDayName();
+    const classes = routine[today] || [];
+    const now = nowInMinutes();
+    const dayNameEl = document.getElementById('day-name');
+    dayNameEl.textContent = today + (classes.length ? ` • ${classes.length} classes` : ' • No classes');
+
+    // Stats
+    let completed = 0, live = 0, upcoming = 0;
+    classes.forEach(c => {
+      const st = getClassStatus(c, now);
+      if (st === 'completed') completed++;
+      else if (st === 'live') live++;
+      else upcoming++;
+    });
+
+    const statsBar = document.getElementById('stats-bar');
+    statsBar.innerHTML = `
+      <div class="stat-card total">
+        <div class="stat-label">Total Today</div>
+        <div class="stat-value">${classes.length}</div>
+        <div class="stat-sub">classes scheduled</div>
+      </div>
+      <div class="stat-card done">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value">${completed}</div>
+        <div class="stat-sub">${classes.length ? Math.round(completed/classes.length*100) : 0}% of day done</div>
+      </div>
+      <div class="stat-card live">
+        <div class="stat-label">Happening Now</div>
+        <div class="stat-value">${live}</div>
+        <div class="stat-sub">${live ? 'class in session' : 'no live class'}</div>
+      </div>
+      <div class="stat-card upcoming">
+        <div class="stat-label">Upcoming</div>
+        <div class="stat-value">${upcoming}</div>
+        <div class="stat-sub">${upcoming ? 'classes left today' : 'day is over'}</div>
+      </div>
+    `;
+
+    // Classes
+    const list = document.getElementById('today-classes');
+    if (!classes.length) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="fa-solid fa-beach-umbrella"></i></div>
+          <h3>No classes today</h3>
+          <p>Enjoy your day off! Check the full routine to plan ahead.</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = classes.map(c => {
+      const st = getClassStatus(c, now);
+      const countdown = getCountdown(c, now);
+      const progress = getProgress(c, now);
+      const statusLabel = st === 'live' ? 'Live Now' : st === 'completed' ? 'Completed' : 'Upcoming';
+      return `
+        <div class="class-card ${st}" data-code="${c.code}">
+          ${st === 'live' ? `<div class="class-progress" style="width: ${progress}%"></div>` : ''}
+          <div class="class-time">
+            <div class="class-time-start">${formatTime(c.start)}</div>
+            <div class="class-time-end">to ${formatTime(c.end)}</div>
+            <div class="class-time-dur"><i class="fa-regular fa-clock"></i> ${getDuration(c.start, c.end)}</div>
+          </div>
+          <div class="class-info">
+            <div class="class-subject">
+              ${c.subject}
+              <span class="class-badge badge-${c.type}"><i class="fa-solid ${typeIcons[c.type]}"></i> ${c.type}</span>
+            </div>
+            <div class="class-code">${c.code}</div>
+            <div class="class-meta">
+              <span class="class-meta-item"><i class="fa-solid fa-user"></i> ${c.teacher}</span>
+              <span class="class-meta-item"><i class="fa-solid fa-location-dot"></i> ${c.room}</span>
+            </div>
+          </div>
+          <div class="class-status">
+            <div class="status-badge status-${st}">${statusLabel}</div>
+            <div class="countdown ${st === 'live' ? 'live' : ''}">${countdown}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ============ FULL ROUTINE VIEW ============ */
+  let activeDay = getCurrentDayName();
+
+  function renderDayTabs() {
+    const tabs = document.getElementById('day-tabs');
+    const today = getCurrentDayName();
+    tabs.innerHTML = dayOrder.map(d => {
+      const count = routine[d]?.length || 0;
+      return `<button class="day-tab ${d === activeDay ? 'active' : ''} ${d === today ? 'today' : ''}" data-day="${d}">
+        <span class="day-tab-name">${d.slice(0, 3)}</span>
+        <span class="day-tab-count">${count} ${count === 1 ? 'class' : 'classes'}</span>
+      </button>`;
+    }).join('');
+    tabs.querySelectorAll('.day-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        activeDay = t.dataset.day;
+        renderDayTabs();
+        renderFullView(activeDay);
+      });
+    });
+  }
+
+  function renderFullView(day) {
+    activeDay = day;
+    const classes = routine[day] || [];
+    const grid = document.getElementById('routine-grid');
+    if (!classes.length) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1/-1;">
+          <div class="empty-state-icon"><i class="fa-solid fa-mug-hot"></i></div>
+          <h3>No classes on ${day}</h3>
+          <p>This looks like a free day. Use it well!</p>
+        </div>`;
+      return;
+    }
+    grid.innerHTML = classes.map(c => `
+      <div class="routine-card">
+        <div class="routine-card-header">
+          <div>
+            <div class="routine-time">${formatTime(c.start)} – ${formatTime(c.end)}</div>
+            <div class="routine-duration"><i class="fa-regular fa-clock"></i> ${getDuration(c.start, c.end)}</div>
+          </div>
+          <span class="class-badge badge-${c.type}"><i class="fa-solid ${typeIcons[c.type]}"></i> ${c.type}</span>
+        </div>
+        <div class="routine-subject">${c.subject}</div>
+        <div class="routine-code">${c.code}</div>
+        <div class="routine-details">
+          <div class="routine-detail"><i class="fa-solid fa-user"></i> ${c.teacher}</div>
+          <div class="routine-detail"><i class="fa-solid fa-location-dot"></i> ${c.room}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* ============ CLOCK ============ */
+  function updateClock() {
+    const d = new Date();
+    const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const date = d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('current-time').textContent = time;
+    document.getElementById('current-date').textContent = date;
+    const h = d.getHours();
+    let g = 'morning';
+    if (h >= 12 && h < 17) g = 'afternoon';
+    else if (h >= 17 && h < 21) g = 'evening';
+    else if (h >= 21 || h < 5) g = 'night';
+    document.getElementById('greeting-time').textContent = g;
+  }
+
+  /* ============ TOAST ============ */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  /* ============ SERVICE WORKER (installability) ============ */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  /* ============ INIT ============ */
+  function init() {
+    updateClock();
+    renderTodayView();
+    renderDayTabs();
+    renderFullView(activeDay);
+    // Live tick
+    setInterval(() => {
+      updateClock();
+      renderTodayView();
+      // Re-render full view only if day changed
+      const newDay = getCurrentDayName();
+      if (newDay !== activeDay && !document.getElementById('full-view').hidden) {
+        // optional: keep activeDay as user selected
+      }
+    }, 1000);
+    // Welcome toast
+    setTimeout(() => showToast('Routine loaded — have a great day!'), 600);
+  }
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Class Widget — APC Routine</title>
+
+<link rel="manifest" href="widget-manifest.json">
+<meta name="theme-color" content="#0a0814">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Class Now">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  :root {
+    --bg: #0a0814;
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-2: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --fg: #f5f3ff;
+    --fg-muted: #a9a3c4;
+    --fg-dim: #6b6585;
+    --accent: #a855f7;
+    --accent-2: #ec4899;
+    --accent-3: #22d3ee;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(80px);
+    opacity: 0.4; pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 260px; height: 260px; background: var(--accent); top: -80px; left: -60px; }
+  .orb-2 { width: 220px; height: 220px; background: var(--accent-3); bottom: -60px; right: -60px; opacity: 0.25; }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 22px 18px 28px;
+    gap: 14px;
+  }
+
+  .topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .topline .label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .refresh-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--fg-muted); display: grid; place-items: center;
+    cursor: pointer; font-size: 12px;
+  }
+  .clock {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    color: var(--fg-dim);
+  }
+
+  /* ===== Hero card: current or next class ===== */
+  .hero-card {
+    position: relative;
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 24px 22px;
+    overflow: hidden;
+  }
+  .hero-card.is-live {
+    border-color: rgba(52, 211, 153, 0.35);
+    background: linear-gradient(160deg, rgba(52, 211, 153, 0.10), var(--surface) 60%);
+  }
+  .hero-card.is-next {
+    border-color: rgba(251, 191, 36, 0.28);
+    background: linear-gradient(160deg, rgba(251, 191, 36, 0.08), var(--surface) 60%);
+  }
+  .hero-card.is-empty {
+    border-color: var(--border);
+  }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 8px;
+    font-size: 0.68rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .status-chip.live { background: var(--success); color: #042f1a; }
+  .status-chip.next { background: var(--warning); color: #3a2600; }
+  .status-chip.done { background: var(--surface-2); color: var(--fg-muted); border: 1px solid var(--border-strong); }
+
+  .hero-subject {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+  .hero-code {
+    font-size: 0.72rem;
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-bottom: 18px;
+  }
+  .meta-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--fg-muted); }
+  .meta-item i { color: var(--fg-dim); width: 14px; text-align: center; }
+  .meta-item .room-value { color: var(--fg); font-weight: 600; }
+
+  .countdown-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .countdown-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--fg-dim);
+  }
+  .countdown-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .countdown-value.live { color: var(--success); }
+  .countdown-value.next { color: var(--warning); }
+
+  .hero-progress {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--success), var(--accent-3));
+    box-shadow: 0 0 12px var(--success);
+    transition: width 1s linear;
+  }
+
+  .empty-icon {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    color: var(--fg-dim); font-size: 18px;
+    margin-bottom: 14px;
+  }
+  .empty-text { color: var(--fg-muted); font-size: 0.92rem; line-height: 1.5; }
+
+  /* ===== Up next mini card ===== */
+  .mini-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-dim);
+    margin: 4px 2px 0;
+  }
+  .mini-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mini-left { min-width: 0; }
+  .mini-subject { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-sub { font-size: 0.76rem; color: var(--fg-dim); margin-top: 2px; }
+  .mini-time { font-family: 'Space Grotesk', sans-serif; font-size: 0.82rem; color: var(--fg-muted); text-align: right; white-space: nowrap; }
+
+  /* ===== Today strip ===== */
+  .strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip-item {
+    flex: 0 0 auto;
+    min-width: 74px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: center;
+  }
+  .strip-item.is-current { border-color: var(--success); background: rgba(52,211,153,0.08); }
+  .strip-item.is-done { opacity: 0.4; }
+  .strip-time { font-family: 'Space Grotesk', sans-serif; font-size: 0.68rem; color: var(--fg-dim); margin-bottom: 4px; }
+  .strip-subj { font-size: 0.68rem; color: var(--fg-muted); line-height: 1.25; }
+
+  .footer-link {
+    margin-top: auto;
+    text-align: center;
+    padding-top: 6px;
+  }
+  .footer-link a {
+    color: var(--fg-dim);
+    font-size: 0.76rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .footer-link a:active { color: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrap">
+    <div class="topline">
+      <span class="label"><span class="live-dot"></span> <span id="dayLabel">Today</span></span>
+      <span class="clock" id="clockNow">--:--</span>
+      <button class="refresh-btn" id="refreshBtn" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
+    </div>
+
+    <!-- HERO: current or next class -->
+    <div class="hero-card" id="heroCard">
+      <div id="heroContent"></div>
+      <div class="hero-progress" id="heroProgress" style="width:0%"></div>
+    </div>
+
+    <!-- Up next (only shown when hero = live class) -->
+    <div id="upNextWrap"></div>
+
+    <!-- Today at a glance -->
+    <div class="mini-title">Today's classes</div>
+    <div class="strip" id="todayStrip"></div>
+
+    <div class="footer-link">
+      <a href="routine.html"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open full routine</a>
+    </div>
+  </div>
+
+<script src="routine-data.js"></script>
+<script>
+  const routine = window.ROUTINE;
+  const dayOrder = window.DAY_ORDER;
+
+  const heroCard = document.getElementById('heroCard');
+  const heroContent = document.getElementById('heroContent');
+  const heroProgress = document.getElementById('heroProgress');
+  const upNextWrap = document.getElementById('upNextWrap');
+  const todayStrip = document.getElementById('todayStrip');
+  const dayLabel = document.getElementById('dayLabel');
+  const clockNow = document.getElementById('clockNow');
+
+  function toMinutes(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  }
+  function fmtTime(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    const period = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+  }
+  function fmtDuration(totalSeconds) {
+    totalSeconds = Math.max(0, totalSeconds);
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    if (h > 0) return `${h}h ${String(m).padStart(2,'0')}m`;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function render() {
+    const now = new Date();
+    const dayName = dayOrder[now.getDay()];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const nowSec = nowMin * 60 + now.getSeconds();
+
+    dayLabel.textContent = dayName;
+    clockNow.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const classes = (routine[dayName] || []).slice().sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+
+    const live = classes.find(c => nowMin >= toMinutes(c.start) && nowMin < toMinutes(c.end));
+    const upcoming = classes.filter(c => toMinutes(c.start) > nowMin);
+    const next = upcoming[0] || null;
+
+    // ---- Hero card ----
+    heroCard.className = 'hero-card';
+    if (live) {
+      heroCard.classList.add('is-live');
+      const endSec = toMinutes(live.end) * 60;
+      const startSec = toMinutes(live.start) * 60;
+      const remaining = endSec - nowSec;
+      const total = endSec - startSec;
+      const pct = Math.min(100, Math.max(0, ((nowSec - startSec) / total) * 100));
+      heroProgress.style.width = pct + '%';
+      heroContent.innerHTML = `
+        <span class="status-chip live"><i class="fa-solid fa-circle" style="font-size:6px"></i> Live now</span>
+        <div class="hero-subject">${live.subject}</div>
+        <div class="hero-code">${live.code}</div>
+        <div class="hero-meta">
+          <span class="meta-item"><i class="fa-solid fa-location-dot"></i> <span class="room-value">${live.room}</span></span>
+          <span class="meta-item"><i class="fa-regular fa-clock"></i> ${fmtTime(live.start)} – ${fmtTime(live.end)}</span>
+        </div>
+        <div class="countdown-box">
+          <span class="countdown-label">Ends in</span>
+          <span class="countdown-value live">${fmtDuration(remaining)}</span>
+        </div>`;
+    } else if (next) {
+      heroCard.classList.add('is-next');
+      heroProgress.style.width = '0%';
+      const startSec = toMinutes(next.start) * 60;
+      const remaining = startSec - nowSec;
+      heroContent.innerHTML = `
+        <span class="status-chip next"><i class="fa-solid fa-hourglass-half"></i> Up next</span>
+        <div class="hero-subject">${next.subject}</div>
+        <div class="hero-code">${next.code}</div>
+        <div class="hero-meta">
+          <span class="meta-item"><i class="fa-solid fa-location-dot"></i> <span class="room-value">${next.room}</span></span>
+          <span class="meta-item"><i class="fa-regular fa-clock"></i> ${fmtTime(next.start)} – ${fmtTime(next.end)}</span>
+        </div>
+        <div class="countdown-box">
+          <span class="countdown-label">Starts in</span>
+          <span class="countdown-value next">${fmtDuration(remaining)}</span>
+        </div>`;
+    } else {
+      heroCard.classList.add('is-empty');
+      heroProgress.style.width = '0%';
+      heroContent.innerHTML = `
+        <span class="status-chip done"><i class="fa-solid fa-mug-hot"></i> No more classes</span>
+        <div class="empty-icon"><i class="fa-solid fa-couch"></i></div>
+        <div class="empty-text">You're done for ${dayName === 'Today' ? 'today' : dayName}. Nothing else on the routine.</div>`;
+    }
+
+    // ---- "up next" strip under a live class ----
+    if (live && next) {
+      upNextWrap.innerHTML = `
+        <div class="mini-title">Up next</div>
+        <div class="mini-card">
+          <div class="mini-left">
+            <div class="mini-subject">${next.subject}</div>
+            <div class="mini-sub"><i class="fa-solid fa-location-dot"></i> ${next.room}</div>
+          </div>
+          <div class="mini-time">${fmtTime(next.start)}</div>
+        </div>`;
+    } else {
+      upNextWrap.innerHTML = '';
+    }
+
+    // ---- Today strip ----
+    if (classes.length) {
+      todayStrip.innerHTML = classes.map(c => {
+        const isCurrent = nowMin >= toMinutes(c.start) && nowMin < toMinutes(c.end);
+        const isDone = nowMin >= toMinutes(c.end);
+        return `<div class="strip-item ${isCurrent ? 'is-current' : ''} ${isDone ? 'is-done' : ''}">
+          <div class="strip-time">${fmtTime(c.start)}</div>
+          <div class="strip-subj">${c.subject.split('(')[0].trim()}</div>
+        </div>`;
+      }).join('');
+    } else {
+      todayStrip.innerHTML = `<div class="strip-item is-done" style="min-width:100%"><div class="strip-subj">No classes scheduled</div></div>`;
+    }
+  }
+
+  render();
+  setInterval(render, 1000);
+
+  document.getElementById('refreshBtn').addEventListener('click', () => {
+    const btn = document.getElementById('refreshBtn');
+    btn.style.transform = 'rotate(360deg)';
+    btn.style.transition = 'transform 0.5s';
+    setTimeout(() => { btn.style.transform = ''; btn.style.transition = ''; }, 500);
+    render();
+  });
+
+  // Re-render immediately if the page regains focus/visibility (e.g. opened
+  // from the home screen after a while) so the countdown is never stale.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>

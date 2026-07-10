@@ -8,6 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a0814">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APC Routine">
+<meta name="mobile-web-app-capable" content="yes">
 <script type="importmap">
 {
   "imports": {
@@ -172,27 +180,27 @@ body {
 }
 
 .credit-text {
-  font-size: clamp(9px, 1.3vw, 13px);
+  font-size: clamp(7.5px, 2.4vw, 13px);
   color: var(--fg);
   letter-spacing: 0.5px;
   font-weight: 400;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: clamp(3px, 0.8vw, 6px);
   flex-wrap: nowrap;
   white-space: nowrap;
   justify-content: flex-end;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .credit-text .credit-extra {
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .credit-text .heart {
   display: inline-block;
+  flex-shrink: 0;
   animation: heartbeat 2s ease-in-out infinite;
 }
 
@@ -1217,7 +1225,6 @@ body {
   .side-labels, .right-meta { display: none; }
   .corner-deco { width: 40px; height: 40px; }
   .top-bar { padding: 14px 18px; }
-  .credit-text { font-size: 10px; gap: 4px; }
   .session-tag { font-size: 9px; padding: 3px 10px; }
   .card-track { height: min(620px, 86vh); width: 94vw; }
   .card-content { padding: 28px 22px 32px; }
@@ -1256,8 +1263,6 @@ body {
   .brand-mark { width: 36px; height: 36px; font-size: 16px; }
   .brand-text .primary { font-size: 10px; letter-spacing: 1.5px; }
   .brand-text .secondary { font-size: 8px; }
-  .credit-text { font-size: 8px; gap: 3px; }
-  .credit-text .credit-extra { display: none; }
   .session-tag { font-size: 8px; }
   .card-track { height: min(640px, 88vh); width: 94vw; }
   .card-content { padding: 24px 18px 28px; }
@@ -1280,9 +1285,199 @@ body {
 }
 
 @media (max-width: 360px) {
-  .credit-text { font-size: 7px; }
   .brand-text .secondary { display: none; }
 }
+
+/* ========== Floating CTA Stack (View Routine / Add to Home Screen) ========== */
+.cta-stack {
+  position: fixed;
+  left: clamp(16px, 3vw, 32px);
+  bottom: clamp(16px, 3vw, 32px);
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cta-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px 13px 18px;
+  border-radius: 100px;
+  background: rgba(20, 16, 30, 0.75);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  color: var(--fg);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(10px, 1.2vw, 12px);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  transition: transform 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px) scale(0.94);
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.cta-btn.visible {
+  animation: ctaIn 0.7s var(--ease-spring) forwards;
+}
+
+@keyframes ctaIn {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cta-btn .icon-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.cta-btn i {
+  color: var(--accent);
+  font-size: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-btn:hover {
+  transform: translateY(-4px) scale(1.03);
+  border-color: var(--accent);
+  box-shadow: 0 0 26px var(--accent-glow), 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.cta-btn:active { transform: translateY(-1px) scale(0.99); }
+
+/* Routine button — gentle recurring pulse ring so it reads as the primary action */
+.cta-btn.routine-btn .icon-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  animation: ringPulse 2.6s ease-out infinite;
+}
+
+@keyframes ringPulse {
+  0% { opacity: 0.55; transform: scale(0.85); }
+  70% { opacity: 0; transform: scale(1.5); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.cta-btn.widget-btn .icon-wrap {
+  background: rgba(94, 234, 212, 0.1);
+  border-color: rgba(94, 234, 212, 0.3);
+}
+.cta-btn.widget-btn i { color: var(--mint); }
+
+.cta-btn.install-btn .icon-wrap {
+  background: rgba(192, 132, 252, 0.1);
+  border-color: rgba(192, 132, 252, 0.3);
+}
+.cta-btn.install-btn i { color: var(--lavender); }
+
+.cta-btn.install-btn.is-hidden {
+  display: none !important;
+}
+
+.cta-btn .btn-label small {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 1px;
+  color: var(--fg-dim);
+  text-transform: none;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .cta-stack { left: 12px; bottom: 88px; }
+  .cta-btn { padding: 11px 16px 11px 14px; font-size: 10px; gap: 8px; }
+  .cta-btn .icon-wrap { width: 22px; height: 22px; }
+}
+
+/* ========== iOS Install Instructions Toast ========== */
+.ios-toast {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 3vw, 32px);
+  transform: translateX(-50%) translateY(20px);
+  z-index: 200;
+  width: min(340px, calc(100vw - 32px));
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: rgba(20, 16, 30, 0.92);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 30px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-smooth), transform 0.4s var(--ease-smooth), visibility 0.4s;
+}
+
+.ios-toast.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ios-toast-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ios-toast-body {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  font-weight: 300;
+}
+
+.ios-toast-body i {
+  color: var(--accent);
+  margin: 0 2px;
+}
+
+.ios-toast-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: var(--fg-dim);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.25s;
+}
+
+.ios-toast-close:hover { color: var(--accent); }
 
 /* ========== Reduced Motion ========== */
 @media (prefers-reduced-motion: reduce) {
@@ -1643,6 +1838,31 @@ body {
     <i class="fa-solid fa-arrow-right"></i>
   </button>
 </nav>
+
+<!-- Floating CTA Stack -->
+<div class="cta-stack">
+  <a href="routine.html" class="cta-btn routine-btn" id="routineBtn">
+    <span class="icon-wrap"><i class="fa-solid fa-calendar-days"></i></span>
+    <span class="btn-label">View Routine<small>Today's classes, live</small></span>
+  </a>
+  <a href="widget.html" class="cta-btn widget-btn" id="widgetBtn">
+    <span class="icon-wrap"><i class="fa-solid fa-bolt"></i></span>
+    <span class="btn-label">Live Widget<small>Now, next class &amp; countdown</small></span>
+  </a>
+  <button class="cta-btn install-btn is-hidden" id="installBtn" type="button">
+    <span class="icon-wrap"><i class="fa-solid fa-arrow-down-to-line"></i></span>
+    <span class="btn-label">Add to Home Screen<small>One-tap access to routine</small></span>
+  </button>
+</div>
+
+<!-- iOS manual install instructions -->
+<div class="ios-toast" id="iosToast">
+  <button class="ios-toast-close" id="iosToastClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  <div class="ios-toast-title"><i class="fa-solid fa-square-share-nodes"></i> Add to Home Screen</div>
+  <div class="ios-toast-body">
+    Tap the <i class="fa-solid fa-arrow-up-from-bracket"></i> <strong>Share</strong> button in Safari's toolbar, then choose <strong>Add to Home Screen</strong>. Your routine will open like an app — no browser bar, one tap away.
+  </div>
+</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -2210,11 +2430,72 @@ if (matrixTable) {
   });
 }
 
+// ===== Floating CTA reveal =====
+function revealCtaStack() {
+  const routineBtn = document.getElementById('routineBtn');
+  const widgetBtn = document.getElementById('widgetBtn');
+  setTimeout(() => routineBtn && routineBtn.classList.add('visible'), 200);
+  setTimeout(() => widgetBtn && widgetBtn.classList.add('visible'), 350);
+}
+
+// ===== PWA install prompt / iOS "Add to Home Screen" handling =====
+let deferredPrompt = null;
+const installBtn = document.getElementById('installBtn');
+const iosToast = document.getElementById('iosToast');
+const iosToastClose = document.getElementById('iosToastClose');
+
+function isIos() {
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+}
+function isInStandaloneMode() {
+  return ('standalone' in window.navigator && window.navigator.standalone) ||
+    window.matchMedia('(display-mode: standalone)').matches;
+}
+
+if (!isInStandaloneMode()) {
+  if (isIos()) {
+    requestAnimationFrame(() => setTimeout(() => installBtn.classList.add('visible'), 400));
+  } else {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      requestAnimationFrame(() => setTimeout(() => installBtn.classList.add('visible'), 400));
+    });
+  }
+} else {
+  installBtn.classList.add('is-hidden');
+}
+
+installBtn.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') installBtn.classList.add('is-hidden');
+    deferredPrompt = null;
+  } else if (isIos()) {
+    iosToast.classList.add('visible');
+  }
+});
+
+iosToastClose.addEventListener('click', () => iosToast.classList.remove('visible'));
+
+window.addEventListener('appinstalled', () => {
+  installBtn.classList.add('is-hidden');
+});
+
+// ===== Register service worker (installability) =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
 // Hide loader and init
 function initApp() {
   setTimeout(() => {
     document.getElementById('loader').classList.add('hidden');
     updateCards();
+    revealCtaStack();
   }, 800);
 }
 
