@@ -281,6 +281,13 @@
     .guide-content { padding: 20px; }
   }
   [hidden] { display: none !important; }
+
+  /* Floating CTA for quick navigation (Back + Live Widget) */
+  .floating-cta {
+    position: fixed; left: 16px; bottom: 18px; display: flex; flex-direction: column; gap: 10px; z-index: 110;
+  }
+  .floating-cta .btn { padding: 10px 14px; border-radius: 999px; font-size: 0.9rem; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+  .floating-cta .btn-small { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); color: var(--fg); }
 </style>
 </head>
 <body>
@@ -485,6 +492,11 @@
   </main>
 
   <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toast-msg"></span></div>
+
+  <div class="floating-cta">
+    <button class="btn btn-secondary btn-small" id="backToIndex"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    <a href="widget.html" class="btn btn-primary btn-small"><i class="fa-solid fa-bolt"></i> Live Widget</a>
+  </div>
 
 <script src="routine-data.js"></script>
 <script>
@@ -745,6 +757,13 @@
     setTimeout(() => showToast('Routine loaded — have a great day!'), 600);
   }
   init();
+</script>
+<script>
+  const backBtn = document.getElementById('backToIndex');
+  backBtn && backBtn.addEventListener('click', () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = 'index.html';
+  });
 </script>
 </body>
 </html>
