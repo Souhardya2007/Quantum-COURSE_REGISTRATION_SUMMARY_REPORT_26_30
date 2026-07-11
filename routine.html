@@ -282,12 +282,46 @@
   }
   [hidden] { display: none !important; }
 
-  /* Floating CTA for quick navigation (Back + Live Widget) */
+  /* Floating CTA for quick navigation (Back + Live Widget) — hidden by
+     default, revealed via the hamburger toggle so it never sits on top
+     of page content or the toast notification. */
   .floating-cta {
     position: fixed; left: 16px; bottom: 18px; display: flex; flex-direction: column; gap: 10px; z-index: 110;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    transform: translateY(14px) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
   }
+  .floating-cta.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
   .floating-cta .btn { padding: 10px 14px; border-radius: 999px; font-size: 0.9rem; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
-  .floating-cta .btn-small { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); color: var(--fg); }
+  .floating-cta .btn-small {
+    display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06); color: var(--fg);
+    opacity: 0; transform: translateY(10px) scale(0.94);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .floating-cta .btn-small.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+  /* Hamburger toggle for the floating CTA */
+  .cta-hamburger {
+    width: 50px; height: 44px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: inline-flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center;
+    padding: 6px; cursor: pointer; position: fixed; left: 16px; bottom: 18px; z-index: 120;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cta-hamburger .bar { display: block; width: 18px; height: 2px; background: var(--fg); border-radius: 2px; transform-origin: center; transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s; }
+  .cta-hamburger[aria-expanded="true"] { background: rgba(168,85,247,0.12); border-color: rgba(168,85,247,0.3); }
+  .cta-hamburger[aria-expanded="true"] .bar:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .cta-hamburger[aria-expanded="true"] .bar:nth-child(2) { opacity: 0; }
+  .cta-hamburger[aria-expanded="true"] .bar:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  /* Push the CTA stack up above the hamburger button itself */
+  .floating-cta { bottom: 74px; }
+  @media (max-width: 480px) {
+    .cta-hamburger { left: 12px; bottom: 14px; }
+    .floating-cta { left: 12px; bottom: 70px; }
+    .floating-cta .btn-small span.full { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -493,9 +527,15 @@
 
   <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toast-msg"></span></div>
 
-  <div class="floating-cta">
-    <button class="btn btn-secondary btn-small" id="backToIndex"><i class="fa-solid fa-arrow-left"></i> Back</button>
-    <a href="widget.html" class="btn btn-primary btn-small"><i class="fa-solid fa-bolt"></i> Live Widget</a>
+  <button class="cta-hamburger" id="ctaMenuToggle" aria-label="Open quick menu" aria-expanded="false">
+    <span class="bar"></span>
+    <span class="bar"></span>
+    <span class="bar"></span>
+  </button>
+
+  <div class="floating-cta" id="floatingCta">
+    <button class="btn btn-secondary btn-small" id="backToIndex"><i class="fa-solid fa-arrow-left"></i> <span class="full">Back</span></button>
+    <a href="widget.html" class="btn btn-primary btn-small"><i class="fa-solid fa-bolt"></i> <span class="full">Live Widget</span></a>
   </div>
 
 <script src="routine-data.js"></script>
@@ -764,6 +804,46 @@
     if (window.history.length > 1) window.history.back();
     else window.location.href = 'index.html';
   });
+</script>
+<script>
+  // ===== Hamburger / floating CTA toggle (Back + Live Widget) =====
+  (() => {
+    const toggle = document.getElementById('ctaMenuToggle');
+    const cta = document.getElementById('floatingCta');
+    if (!toggle || !cta) return;
+    const children = Array.from(cta.querySelectorAll('.btn-small'));
+
+    function openCta() {
+      cta.classList.add('open');
+      children.forEach((btn, i) => {
+        btn.classList.remove('visible');
+        setTimeout(() => btn.classList.add('visible'), 120 * i + 80);
+      });
+    }
+
+    function closeCta() {
+      children.forEach((btn) => btn.classList.remove('visible'));
+      setTimeout(() => cta.classList.remove('open'), 160);
+    }
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      if (!open) openCta(); else closeCta();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!cta.classList.contains('open')) return;
+      if (e.target.closest('#floatingCta') || e.target.closest('#ctaMenuToggle')) return;
+      toggle.setAttribute('aria-expanded', 'false');
+      closeCta();
+    });
+
+    cta.querySelectorAll('a, button').forEach(el => el.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded', 'false');
+      closeCta();
+    }));
+  })();
 </script>
 </body>
 </html>
