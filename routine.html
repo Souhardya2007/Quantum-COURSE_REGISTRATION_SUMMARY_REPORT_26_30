@@ -781,8 +781,18 @@
   function init() {
     updateClock();
     renderTodayView();
+
+    // Deep-link support: widget.html and other pages can link here with
+    // ?view=full&day=Tuesday to jump straight to a specific day.
+    const params = new URLSearchParams(window.location.search);
+    const qDay = params.get('day');
+    const qView = params.get('view');
+    if (qDay && dayOrder.includes(qDay)) activeDay = qDay;
+
     renderDayTabs();
     renderFullView(activeDay);
+    if (qView === 'full') switchView('full');
+
     // Live tick
     setInterval(() => {
       updateClock();
@@ -794,7 +804,7 @@
       }
     }, 1000);
     // Welcome toast
-    setTimeout(() => showToast('Routine loaded — have a great day!'), 600);
+    setTimeout(() => showToast(qDay ? `Showing ${activeDay}'s routine` : 'Routine loaded — have a great day!'), 600);
   }
   init();
 </script>
