@@ -107,6 +107,24 @@
   }
   .icon-btn:active { transform: scale(0.92); }
   .icon-btn.active-state { color: var(--warning); border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.08); }
+  .profile-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .profile-name { font-size: 0.78rem; color: var(--fg-muted); }
+  .profile-name strong { color: var(--fg); }
+  .companion-toggle-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--fg-muted); padding: 6px 12px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .companion-toggle-btn.viewing { color: var(--bg); background: var(--accent-3); border-color: var(--accent-3); }
+  .companion-strip-banner {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3);
+    color: #67e8f9; border-radius: 12px; padding: 10px 14px; font-size: 0.78rem; font-weight: 500;
+  }
   .clock-big {
     font-family: 'Space Grotesk', sans-serif;
     font-variant-numeric: tabular-nums;
@@ -401,9 +419,15 @@
       </div>
       <div class="header-actions">
         <div class="clock-big" id="clockNow">--:--</div>
+        <button class="icon-btn" id="switchUserBtn" aria-label="Switch user" title="Switch user"><i class="fa-solid fa-right-left"></i></button>
         <button class="icon-btn" id="refreshBtn" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
       </div>
     </div>
+    <div class="profile-row fade-in">
+      <div class="profile-name">Viewing <strong id="profileName">—</strong></div>
+      <button class="companion-toggle-btn" id="companionToggleBtn"><i class="fa-solid fa-user-group"></i> <span id="companionToggleLabel">Companion</span></button>
+    </div>
+    <div id="companionStrip"></div>
 
     <!-- Quick stats -->
     <div class="stats-row fade-in" id="statsRow"></div>
@@ -693,6 +717,38 @@
     render();
     showToast('Refreshed');
   });
+
+  document.getElementById('switchUserBtn').addEventListener('click', () => {
+    if (confirm('Switch to a different User ID? You will be asked to enter one again.')) {
+      window.switchRoutineUser();
+    }
+  });
+
+  function initProfileAndCompanion() {
+    const profileName = document.getElementById('profileName');
+    const companionBtn = document.getElementById('companionToggleBtn');
+    const companionLabel = document.getElementById('companionToggleLabel');
+    const strip = document.getElementById('companionStrip');
+
+    if (profileName) profileName.textContent = window.ACTIVE_USER_NAME || 'Guest';
+
+    if (companionBtn) {
+      if (window.COMPANION_USER_ID) {
+        companionLabel.textContent = window.VIEWING_COMPANION ? 'My Routine' : `${window.COMPANION_USER_NAME}'s`;
+        companionBtn.classList.toggle('viewing', !!window.VIEWING_COMPANION);
+      } else {
+        companionLabel.textContent = 'Add Companion';
+      }
+      companionBtn.addEventListener('click', () => window.toggleCompanionView());
+    }
+
+    if (strip) {
+      strip.innerHTML = window.VIEWING_COMPANION
+        ? `<div class="companion-strip-banner fade-in"><i class="fa-solid fa-circle-info"></i> Viewing ${window.ACTIVE_USER_NAME}'s routine</div>`
+        : '';
+    }
+  }
+  initProfileAndCompanion();
 
   // Re-render immediately if the page regains focus/visibility (e.g. opened
   // from the home screen after a while) so the countdown is never stale.

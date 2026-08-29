@@ -93,6 +93,39 @@
   .nav-btn:hover { color: var(--fg); background: var(--surface); }
   .nav-btn.active { color: var(--fg); background: var(--surface-2); border-color: var(--border-strong); }
   .nav-btn.active i { color: var(--accent); }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 8px 6px 14px;
+  }
+  .user-chip-name { font-size: 0.85rem; font-weight: 600; color: var(--fg); line-height: 1.2; white-space: nowrap; }
+  .user-chip-program { font-size: 0.7rem; color: var(--fg-dim); line-height: 1.2; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  .user-chip-switch {
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--fg-muted); width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .user-chip-switch:hover { color: var(--fg); border-color: var(--border-strong); }
+  .companion-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--fg-muted); padding: 9px 16px; border-radius: 10px;
+    cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 500;
+    transition: all 0.2s ease; white-space: nowrap;
+  }
+  .companion-btn:hover { color: var(--fg); background: var(--surface-2); border-color: var(--border-strong); }
+  .companion-btn.viewing { color: var(--bg); background: var(--accent-3); border-color: var(--accent-3); }
+  .companion-banner {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3);
+    color: #67e8f9; border-radius: 12px; padding: 12px 18px; margin-bottom: 24px;
+    font-size: 0.9rem; font-weight: 500;
+  }
+  @media (max-width: 720px) {
+    .user-chip-program { display: none; }
+    .companion-btn span { display: none; }
+  }
   main { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 48px 32px 80px; }
   .view { animation: fadeIn 0.5s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -340,11 +373,22 @@
         <li><button class="nav-btn" data-view="full"><i class="fa-solid fa-calendar-days"></i><span>Routine</span></button></li>
         <li><button class="nav-btn" data-view="guide"><i class="fa-solid fa-circle-info"></i><span>Guide</span></button></li>
       </ul>
+      <div class="user-chip" id="userChip">
+        <div>
+          <div class="user-chip-name" id="userChipName">—</div>
+          <div class="user-chip-program" id="userChipProgram">—</div>
+        </div>
+        <button class="user-chip-switch" id="userChipSwitch" title="Switch user" aria-label="Switch user">
+          <i class="fa-solid fa-right-left"></i>
+        </button>
+      </div>
+      <button class="companion-btn" id="companionBtn"><i class="fa-solid fa-user-group"></i><span id="companionBtnLabel">Companion</span></button>
     </div>
   </nav>
 
   <main>
     <section id="today-view" class="view">
+      <div id="companionBanner"></div>
       <div class="hero">
         <h1 class="hero-greeting">Good <span class="accent" id="greeting-time">morning</span></h1>
         <div class="hero-meta">
@@ -777,8 +821,47 @@
     });
   }
 
+  /* ============ USER CHIP + COMPANION ============ */
+  function initUserChip() {
+    const nameEl = document.getElementById('userChipName');
+    const programEl = document.getElementById('userChipProgram');
+    const switchBtn = document.getElementById('userChipSwitch');
+    if (nameEl) nameEl.textContent = window.CURRENT_USER_NAME || 'Guest';
+    if (programEl) programEl.textContent = window.CURRENT_USER_PROGRAM || '';
+    if (switchBtn) {
+      switchBtn.addEventListener('click', () => {
+        if (window.confirm('Switch to a different User ID? You will be asked to enter one again.')) {
+          window.switchRoutineUser();
+        }
+      });
+    }
+
+    const companionBtn = document.getElementById('companionBtn');
+    const companionBtnLabel = document.getElementById('companionBtnLabel');
+    const banner = document.getElementById('companionBanner');
+    if (companionBtn) {
+      if (window.COMPANION_USER_ID) {
+        companionBtnLabel.textContent = window.VIEWING_COMPANION
+          ? 'View My Routine'
+          : `View ${window.COMPANION_USER_NAME}'s Routine`;
+        companionBtn.classList.toggle('viewing', !!window.VIEWING_COMPANION);
+      } else {
+        companionBtnLabel.textContent = 'Add Companion';
+      }
+      companionBtn.addEventListener('click', () => window.toggleCompanionView());
+    }
+    if (banner) {
+      banner.innerHTML = window.VIEWING_COMPANION
+        ? `<div class="companion-banner"><i class="fa-solid fa-circle-info"></i> You're viewing <strong>${window.ACTIVE_USER_NAME}</strong>'s routine. <a href="#" id="backToMineLink" style="color:inherit; text-decoration:underline; margin-left:auto;">Back to mine</a></div>`
+        : '';
+      const backLink = document.getElementById('backToMineLink');
+      if (backLink) backLink.addEventListener('click', (e) => { e.preventDefault(); window.toggleCompanionView(); });
+    }
+  }
+
   /* ============ INIT ============ */
   function init() {
+    initUserChip();
     updateClock();
     renderTodayView();
 
