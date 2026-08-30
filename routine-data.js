@@ -111,43 +111,43 @@ window.ROUTINE_USERS = {
     routine: {
       Sunday: [],
       Monday: [
-        { subject: 'Indian Constitution', code: 'INDCONS O401', teacher: '—', room: '—', start: '09:20', end: '10:10', type: 'theory' },
-        { subject: 'Mathematics', code: 'MATH O401 SD', teacher: '—', room: '—', start: '10:10', end: '11:00', type: 'theory' },
-        { subject: 'Electrical Engineering', code: 'EE O401 RD', teacher: '—', room: '—', start: '11:00', end: '11:50', type: 'theory' },
-        { subject: 'Electrical Engineering', code: 'EE O401 RD', teacher: '—', room: '—', start: '11:50', end: '12:40', type: 'theory' },
+        { subject: 'Indian Constitution', code: 'INDCONS O401', teacher: '—', room: 'O401', start: '09:20', end: '10:10', type: 'theory' },
+        { subject: 'Mathematics', code: 'MATH O401 SD', teacher: '—', room: 'O401', start: '10:10', end: '11:00', type: 'theory' },
+        { subject: 'Electrical Engineering', code: 'EE O401 RD', teacher: '—', room: 'O401', start: '11:00', end: '11:50', type: 'theory' },
+        { subject: 'Electrical Engineering', code: 'EE O401 RD', teacher: '—', room: 'O401', start: '11:50', end: '12:40', type: 'theory' },
         { subject: 'AutoCAD', code: 'AUTO CAD', teacher: '—', room: '—', start: '13:30', end: '14:20', type: 'project' },
         { subject: 'AutoCAD', code: 'AUTO CAD', teacher: '—', room: '—', start: '14:20', end: '15:10', type: 'project' }
       ],
       Tuesday: [
-        { subject: 'Physics', code: 'PH O402 SRK', teacher: '—', room: '—', start: '09:20', end: '10:10', type: 'theory' },
-        { subject: 'English', code: 'ENG O402', teacher: '—', room: '—', start: '10:10', end: '11:00', type: 'theory' },
+        { subject: 'Physics', code: 'PH O402 SRK', teacher: '—', room: 'O402', start: '09:20', end: '10:10', type: 'theory' },
+        { subject: 'English', code: 'ENG O402', teacher: '—', room: 'O402', start: '10:10', end: '11:00', type: 'theory' },
         { subject: 'Electrical Engineering Lab', code: 'EE LAB PSP SD SAB SUJB', teacher: '—', room: '—', start: '11:00', end: '11:50', type: 'lab' },
         { subject: 'Electrical Engineering Lab', code: 'EE LAB PSP SD SAB SUJB', teacher: '—', room: '—', start: '11:50', end: '12:40', type: 'lab' },
-        { subject: 'Mathematics', code: 'MATH O402 SD', teacher: '—', room: '—', start: '13:30', end: '14:20', type: 'theory' },
-        { subject: 'Mathematics', code: 'MATH O402 SD', teacher: '—', room: '—', start: '14:20', end: '15:10', type: 'theory' }
+        { subject: 'Mathematics', code: 'MATH O402 SD', teacher: '—', room: 'O402', start: '13:30', end: '14:20', type: 'theory' },
+        { subject: 'Mathematics', code: 'MATH O402 SD', teacher: '—', room: 'O402', start: '14:20', end: '15:10', type: 'theory' }
       ],
       Wednesday: [
         { subject: 'Physics Lab', code: 'PH LAB SK SRK', teacher: '—', room: '—', start: '09:20', end: '10:10', type: 'lab' },
         { subject: 'Physics Lab', code: 'PH LAB SK SRK', teacher: '—', room: '—', start: '10:10', end: '11:00', type: 'lab' },
-        { subject: 'Physics', code: 'PH H502 SRK', teacher: '—', room: '—', start: '11:00', end: '11:50', type: 'theory' },
-        { subject: 'Physics', code: 'PH H502 SK', teacher: '—', room: '—', start: '11:50', end: '12:40', type: 'theory' },
+        { subject: 'Physics', code: 'PH H502 SRK', teacher: '—', room: 'H502', start: '11:00', end: '11:50', type: 'theory' },
+        { subject: 'Physics', code: 'PH H502 SK', teacher: '—', room: 'H502', start: '11:50', end: '12:40', type: 'theory' },
         { subject: 'NCC / NSS / Yoga', code: 'NCC/NSS/YOGA', teacher: '—', room: '—', start: '13:30', end: '14:20', type: 'tutorial' },
         { subject: 'NCC / NSS / Yoga', code: 'NCC/NSS/YOGA', teacher: '—', room: '—', start: '14:20', end: '15:10', type: 'tutorial' },
         { subject: 'NCC / NSS / Yoga', code: 'NCC/NSS/YOGA', teacher: '—', room: '—', start: '15:10', end: '16:00', type: 'tutorial' }
       ],
       Thursday: [
-        { subject: 'Physics', code: 'PH O304 SRK', teacher: '—', room: '—', start: '09:20', end: '10:10', type: 'theory' },
-        { subject: 'Physics', code: 'PH O304 SK', teacher: '—', room: '—', start: '10:10', end: '11:00', type: 'theory' },
-        { subject: 'Electrical Engineering', code: 'EE O304 SHD', teacher: '—', room: '—', start: '11:00', end: '11:50', type: 'theory' },
-        { subject: 'Electrical Engineering', code: 'EE O304 SHD', teacher: '—', room: '—', start: '11:50', end: '12:40', type: 'theory' },
-        { subject: 'Mathematics', code: 'MATH O304 SD', teacher: '—', room: '—', start: '12:40', end: '13:30', type: 'theory' }
+        { subject: 'Physics', code: 'PH O304 SRK', teacher: '—', room: 'O304', start: '09:20', end: '10:10', type: 'theory' },
+        { subject: 'Physics', code: 'PH O304 SK', teacher: '—', room: 'O304', start: '10:10', end: '11:00', type: 'theory' },
+        { subject: 'Electrical Engineering', code: 'EE O304 SHD', teacher: '—', room: 'O304', start: '11:00', end: '11:50', type: 'theory' },
+        { subject: 'Electrical Engineering', code: 'EE O304 SHD', teacher: '—', room: 'O304', start: '11:50', end: '12:40', type: 'theory' },
+        { subject: 'Mathematics', code: 'MATH O304 SD', teacher: '—', room: 'O304', start: '12:40', end: '13:30', type: 'theory' }
       ],
       Friday: [
-        { subject: 'Indian Constitution', code: 'INDCONS O401', teacher: '—', room: '—', start: '09:20', end: '10:10', type: 'theory' },
-        { subject: 'English', code: 'ENG O401', teacher: '—', room: '—', start: '10:10', end: '11:00', type: 'theory' },
+        { subject: 'Indian Constitution', code: 'INDCONS O401', teacher: '—', room: 'O401', start: '09:20', end: '10:10', type: 'theory' },
+        { subject: 'English', code: 'ENG O401', teacher: '—', room: 'O401', start: '10:10', end: '11:00', type: 'theory' },
         { subject: 'Graphics Lab', code: 'GRAPH LAB', teacher: '—', room: '—', start: '11:00', end: '11:50', type: 'lab' },
         { subject: 'Graphics Lab', code: 'GRAPH LAB', teacher: '—', room: '—', start: '11:50', end: '12:40', type: 'lab' },
-        { subject: 'Mathematics', code: 'MATH O401 SD', teacher: '—', room: '—', start: '12:40', end: '13:30', type: 'theory' }
+        { subject: 'Mathematics', code: 'MATH O401 SD', teacher: '—', room: 'O401', start: '12:40', end: '13:30', type: 'theory' }
       ],
       Saturday: []
     }
@@ -240,8 +240,11 @@ window.ROUTINE_USERS = {
   var activeUser = viewMode === 'companion' ? companionUser : ownUser;
 
   // The routine currently on screen (own or companion's, depending on toggle).
+  var activeUserId = viewMode === 'companion' ? companionId : ownId;
+
   window.ROUTINE = activeUser.routine;
   window.VIEWING_COMPANION = viewMode === 'companion';
+  window.ACTIVE_USER_ID = activeUserId;
   window.ACTIVE_USER_NAME = activeUser.displayName;
   window.ACTIVE_USER_PROGRAM = activeUser.programLabel;
 
