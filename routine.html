@@ -366,6 +366,121 @@
     .user-chip-switch { width: 26px; height: 26px; }
     .companion-btn { padding: 8px 10px; }
   }
+
+  /* ============ ATTENDANCE TRACKER ============ */
+  .att-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px 22px; margin-bottom: 24px;
+  }
+  .att-card-title {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 0.95rem; margin-bottom: 14px; color: var(--fg);
+  }
+  .att-card-title i { color: var(--accent); }
+  .att-settings-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .att-settings-row label {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 0.78rem; color: var(--fg-muted); font-weight: 500; flex: 1; min-width: 130px;
+  }
+  .att-optional { color: var(--fg-dim); font-weight: 400; }
+  .att-settings-row input {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; color: var(--fg); font-family: inherit; font-size: 0.9rem;
+  }
+  .att-settings-row input:focus { outline: none; border-color: var(--accent); }
+  .att-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    border-radius: 10px; padding: 10px 18px; font-family: inherit; font-size: 0.85rem;
+    font-weight: 600; cursor: pointer; border: 1px solid var(--border); white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .att-btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; }
+  .att-btn-primary:hover { filter: brightness(1.1); }
+  .att-btn-ghost { background: var(--surface); color: var(--fg-muted); }
+  .att-btn-ghost:hover { color: var(--fg); background: var(--surface-2); }
+
+  .att-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .att-stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; text-align: center;
+  }
+  .att-stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; font-weight: 700; }
+  .att-stat-lbl { font-size: 0.7rem; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+  .att-stat.pct .att-stat-num.good { color: var(--success); }
+  .att-stat.pct .att-stat-num.bad { color: var(--danger); }
+  @media (max-width: 640px) { .att-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .att-projection {
+    display: flex; align-items: center; gap: 14px;
+    border-radius: 14px; padding: 16px 20px; margin-bottom: 28px;
+    font-size: 0.88rem; line-height: 1.6;
+  }
+  .att-projection.safe { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.25); color: #a7f3d0; }
+  .att-projection.behind { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); color: #fecaca; }
+  .att-projection.neutral { background: var(--surface); border: 1px solid var(--border); color: var(--fg-muted); }
+  .att-projection i { font-size: 1.3rem; flex-shrink: 0; }
+  .att-projection strong { color: inherit; }
+
+  .att-section-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.05rem;
+    margin: 8px 0 14px; color: var(--fg);
+  }
+  .att-section-title i { color: var(--accent); margin-right: 6px; }
+
+  .att-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .att-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .att-row.is-live { border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.06); }
+  .att-row-info { min-width: 160px; flex: 1; }
+  .att-row-time { font-size: 0.78rem; color: var(--fg-dim); font-weight: 600; }
+  .att-row-subject { font-weight: 700; font-size: 0.95rem; margin-top: 2px; }
+  .att-row-code { font-size: 0.75rem; color: var(--accent); margin-top: 1px; }
+  .att-mark-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .att-mark-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--fg-muted);
+    border-radius: 999px; padding: 7px 13px; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.3px; cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+  }
+  .att-mark-btn.attended.active { background: rgba(52,211,153,0.18); border-color: var(--success); color: #a7f3d0; }
+  .att-mark-btn.absent.active { background: rgba(248,113,113,0.18); border-color: var(--danger); color: #fecaca; }
+  .att-mark-btn.cancelled.active { background: rgba(251,191,36,0.18); border-color: var(--warning); color: #fde68a; }
+  .att-mark-btn:hover { color: var(--fg); }
+  .att-start-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--success); color: #06281c; border: none; border-radius: 999px;
+    padding: 9px 16px; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .att-start-btn.is-tracking { background: var(--danger); color: #2b0a0a; }
+  .att-timer { font-variant-numeric: tabular-nums; }
+
+  .att-subject-table { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
+  .att-subj-row {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+  }
+  .att-subj-name { flex: 1; min-width: 100px; font-size: 0.85rem; font-weight: 600; }
+  .att-subj-frac { font-size: 0.78rem; color: var(--fg-dim); white-space: nowrap; }
+  .att-subj-bar { flex: 1; min-width: 60px; max-width: 140px; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .att-subj-bar-fill { height: 100%; border-radius: 999px; }
+  .att-subj-pct { width: 48px; text-align: right; font-weight: 700; font-size: 0.85rem; }
+
+  .att-history { display: flex; flex-direction: column; gap: 10px; }
+  .att-day-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+  }
+  .att-day-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; cursor: pointer;
+  }
+  .att-day-head-date { color: var(--fg); }
+  .att-day-head-summary { color: var(--fg-dim); font-weight: 500; font-size: 0.75rem; }
+  .att-day-body { display: none; flex-direction: column; gap: 8px; }
+  .att-day-card.open .att-day-body { display: flex; }
+  .att-empty-note { color: var(--fg-dim); font-size: 0.85rem; padding: 20px 4px; text-align: center; }
 </style>
 </head>
 <body>
@@ -382,6 +497,7 @@
       <ul class="nav-links">
         <li><button class="nav-btn active" data-view="today"><i class="fa-solid fa-house"></i><span>Today</span></button></li>
         <li><button class="nav-btn" data-view="full"><i class="fa-solid fa-calendar-days"></i><span>Routine</span></button></li>
+        <li><button class="nav-btn" data-view="attendance"><i class="fa-solid fa-clipboard-check"></i><span>Attendance</span></button></li>
         <li><button class="nav-btn" data-view="guide"><i class="fa-solid fa-circle-info"></i><span>Guide</span></button></li>
       </ul>
       <div class="user-chip" id="userChip">
@@ -440,6 +556,47 @@
 
       <div class="day-tabs" id="day-tabs"></div>
       <div class="routine-grid" id="routine-grid"></div>
+    </section>
+
+    <section id="attendance-view" class="view" hidden>
+      <div class="hero">
+        <h1 class="hero-greeting">Attendance <span class="accent">Tracker</span></h1>
+        <p style="color: var(--fg-muted); font-size: 1.05rem; max-width: 620px;" id="attSubtitleText">
+          Mark yourself present or absent, and see if you're on track to hit your target.
+        </p>
+      </div>
+
+      <div class="att-card">
+        <div class="att-card-title"><i class="fa-solid fa-sliders"></i> Settings</div>
+        <div class="att-settings-row">
+          <label>Start date
+            <input type="date" id="attStartDate">
+          </label>
+          <label>End date <span class="att-optional">(optional)</span>
+            <input type="date" id="attEndDate">
+          </label>
+          <label>Target %
+            <input type="number" id="attTarget" min="0" max="100" step="1">
+          </label>
+          <button class="att-btn att-btn-primary" id="attSaveSettings"><i class="fa-solid fa-check"></i> Save</button>
+        </div>
+      </div>
+
+      <div class="att-stats-grid" id="attStatsGrid"></div>
+
+      <div id="attProjection"></div>
+
+      <div class="att-section-title"><i class="fa-solid fa-calendar-day"></i> Today's Classes</div>
+      <div id="attTodayList" class="att-list"></div>
+
+      <div class="att-section-title"><i class="fa-solid fa-book-open"></i> By Subject</div>
+      <div id="attSubjectTable" class="att-subject-table"></div>
+
+      <div class="att-section-title">
+        <span><i class="fa-solid fa-clock-rotate-left"></i> Recent Days</span>
+        <button class="att-btn att-btn-ghost" id="attToggleHistory">Show more</button>
+      </div>
+      <div id="attHistoryList" class="att-history"></div>
     </section>
 
     <section id="guide-view" class="view" hidden>
@@ -642,6 +799,7 @@
   </div>
 
 <script src="routine-data.js?v=3"></script>
+<script src="attendance.js?v=1"></script>
 <script>
   /* Routine data now lives in routine-data.js so index.html's widget and this
      page always read the exact same schedule. */
@@ -704,6 +862,7 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (view === 'full') renderFullView(activeDay);
+    if (view === 'attendance') renderAttendanceView();
   }
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -918,6 +1077,282 @@
     }
   }
 
+  /* ============ ATTENDANCE ============ */
+  let attHistoryExpanded = false;
+  let attTrackingKey = null;   // "code::start" of the class currently being timed
+  let attTrackingStartedAt = null;
+  let attTrackTimerHandle = null;
+
+  function attUserId() { return window.ACTIVE_USER_ID; }
+
+  function attSetMark(dateStr, cls, status) {
+    const current = Attendance.getMark(attUserId(), dateStr, cls);
+    Attendance.setMark(attUserId(), dateStr, cls, current === status ? null : status);
+    renderAttendanceView();
+  }
+
+  function attMarkButtons(dateStr, cls) {
+    const current = Attendance.getMark(attUserId(), dateStr, cls);
+    const opts = [['attended', 'Attended'], ['absent', 'Absent'], ['cancelled', 'Cancelled']];
+    return `<div class="att-mark-group">` + opts.map(([val, label]) => `
+      <button class="att-mark-btn ${val} ${current === val ? 'active' : ''}"
+        data-date="${dateStr}" data-code="${cls.code.replace(/"/g, '&quot;')}" data-start="${cls.start}" data-status="${val}">
+        ${label}
+      </button>`).join('') + `</div>`;
+  }
+
+  function attFindClassByCodeStart(dateStr, code, start) {
+    const dayName = dayOrder[Attendance.parseDate(dateStr).getDay()];
+    return (routine[dayName] || []).find(c => c.code === code && c.start === start) || null;
+  }
+
+  function attWireMarkButtons(container) {
+    container.querySelectorAll('.att-mark-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dateStr = btn.dataset.date, code = btn.dataset.code, start = btn.dataset.start, status = btn.dataset.status;
+        const cls = attFindClassByCodeStart(dateStr, code, start);
+        if (cls) attSetMark(dateStr, cls, status);
+      });
+    });
+  }
+
+  function attFmtTimer(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function attStopTrackingTimer() {
+    if (attTrackTimerHandle) { clearInterval(attTrackTimerHandle); attTrackTimerHandle = null; }
+  }
+
+  function attStartTracking(dateStr, cls) {
+    attSetMark0(dateStr, cls, 'attended'); // mark immediately so it's safe even if never stopped
+    attTrackingKey = cls.code + '::' + cls.start;
+    attTrackingStartedAt = Date.now();
+    renderAttendanceView();
+  }
+  function attSetMark0(dateStr, cls, status) { Attendance.setMark(attUserId(), dateStr, cls, status); }
+
+  function attStopTracking() {
+    attStopTrackingTimer();
+    attTrackingKey = null;
+    attTrackingStartedAt = null;
+    renderAttendanceView();
+  }
+
+  function attRenderStartStopButton(dateStr, cls) {
+    const key = cls.code + '::' + cls.start;
+    const tracking = attTrackingKey === key;
+    return `<button class="att-start-btn ${tracking ? 'is-tracking' : ''}" id="attTrackBtn">
+      <i class="fa-solid ${tracking ? 'fa-stop' : 'fa-play'}"></i>
+      <span>${tracking ? 'Stop Attendance' : 'Start Attendance'}</span>
+      ${tracking ? `<span class="att-timer" id="attTimerDisplay">00:00</span>` : ''}
+    </button>`;
+  }
+
+  function attStatChip(label, num, cls) {
+    return `<div class="att-stat ${cls || ''}"><div class="att-stat-num ${cls === 'pct' ? (num >= 0 ? '' : '') : ''}">${num}</div><div class="att-stat-lbl">${label}</div></div>`;
+  }
+
+  function renderAttStatsAndProjection() {
+    const userId = attUserId();
+    const stats = Attendance.computeStats(userId, routine, dayOrder);
+    const grid = document.getElementById('attStatsGrid');
+    const pctText = stats.percent === null ? '—' : Math.round(stats.percent) + '%';
+    const pctClass = stats.percent === null ? '' : (stats.percent >= stats.target ? 'good' : 'bad');
+    grid.innerHTML = `
+      <div class="att-stat"><div class="att-stat-num" style="color: var(--success);">${stats.attended}</div><div class="att-stat-lbl">Attended</div></div>
+      <div class="att-stat"><div class="att-stat-num" style="color: var(--danger);">${stats.absent}</div><div class="att-stat-lbl">Absent</div></div>
+      <div class="att-stat"><div class="att-stat-num" style="color: var(--warning);">${stats.cancelled}</div><div class="att-stat-lbl">Cancelled</div></div>
+      <div class="att-stat pct"><div class="att-stat-num ${pctClass}">${pctText}</div><div class="att-stat-lbl">Overall</div></div>
+    `;
+
+    const proj = Attendance.computeProjection(userId, routine, dayOrder);
+    const box = document.getElementById('attProjection');
+    if (proj.mode === 'no-data') {
+      box.innerHTML = `<div class="att-projection neutral"><i class="fa-solid fa-circle-info"></i>
+        <div>No attendance recorded yet in your set date range. Mark a class below to get started.</div></div>`;
+    } else if (proj.mode === 'impossible') {
+      box.innerHTML = `<div class="att-projection behind"><i class="fa-solid fa-triangle-exclamation"></i>
+        <div>A target of <strong>100%</strong> can't be recovered once a class is marked absent. Consider lowering your target.</div></div>`;
+    } else if (proj.mode === 'safe') {
+      box.innerHTML = proj.classes > 0
+        ? `<div class="att-projection safe"><i class="fa-solid fa-circle-check"></i>
+            <div>You're at <strong>${Math.round(proj.currentPercent)}%</strong>, above your ${proj.target}% target.
+            You can miss the next <strong>${proj.classes}</strong> class${proj.classes === 1 ? '' : 'es'} and stay at or above target.</div></div>`
+        : `<div class="att-projection safe"><i class="fa-solid fa-circle-check"></i>
+            <div>You're at <strong>${Math.round(proj.currentPercent)}%</strong>, right at your ${proj.target}% target. Missing another class now would drop you below it.</div></div>`;
+    } else if (proj.mode === 'behind') {
+      const dateNote = proj.projectedDate
+        ? ` — around <strong>${new Date(proj.projectedDate + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</strong> if you attend every class from now on`
+        : (proj.ranOutOfRange ? `, but there aren't enough classes left before your end date to reach it at this rate` : '');
+      box.innerHTML = `<div class="att-projection behind"><i class="fa-solid fa-triangle-exclamation"></i>
+        <div>You're at <strong>${Math.round(proj.currentPercent)}%</strong>, below your ${proj.target}% target.
+        Attend the next <strong>${proj.classes}</strong> class${proj.classes === 1 ? '' : 'es'} without missing any${dateNote}.</div></div>`;
+    }
+  }
+
+  function renderAttTodayList() {
+    const wrap = document.getElementById('attTodayList');
+    const todayName = getCurrentDayName();
+    const dateStr = Attendance.todayStr();
+    const now = nowInMinutes();
+    const classes = (routine[todayName] || []).slice().sort((a, b) => parseTime(a.start) - parseTime(b.start));
+
+    if (!classes.length) {
+      wrap.innerHTML = `<div class="att-empty-note">No classes scheduled today.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = classes.map(c => {
+      const status = getClassStatus(c, now);
+      const isLive = status === 'live';
+      return `<div class="att-row ${isLive ? 'is-live' : ''}">
+        <div class="att-row-info">
+          <div class="att-row-time">${formatTime(c.start)} – ${formatTime(c.end)}${isLive ? ' · LIVE' : ''}</div>
+          <div class="att-row-subject">${c.subject}</div>
+          <div class="att-row-code">${c.code}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+          ${isLive ? attRenderStartStopButton(dateStr, c) : ''}
+          ${attMarkButtons(dateStr, c)}
+        </div>
+      </div>`;
+    }).join('');
+
+    attWireMarkButtons(wrap);
+
+    const trackBtn = document.getElementById('attTrackBtn');
+    if (trackBtn) {
+      trackBtn.addEventListener('click', () => {
+        const live = classes.find(c => getClassStatus(c, nowInMinutes()) === 'live');
+        if (!live) return;
+        const key = live.code + '::' + live.start;
+        if (attTrackingKey === key) attStopTracking();
+        else attStartTracking(dateStr, live);
+      });
+    }
+    attTickTimer();
+  }
+
+  function attTickTimer() {
+    attStopTrackingTimer();
+    if (!attTrackingKey || !attTrackingStartedAt) return;
+    const display = document.getElementById('attTimerDisplay');
+    if (!display) return;
+    attTrackTimerHandle = setInterval(() => {
+      const el = document.getElementById('attTimerDisplay');
+      if (!el) { attStopTrackingTimer(); return; }
+      el.textContent = attFmtTimer(Math.floor((Date.now() - attTrackingStartedAt) / 1000));
+    }, 1000);
+  }
+
+  function renderAttSubjectTable() {
+    const stats = Attendance.computeStats(attUserId(), routine, dayOrder);
+    const wrap = document.getElementById('attSubjectTable');
+    const codes = Object.keys(stats.bySubject);
+    if (!codes.length) {
+      wrap.innerHTML = `<div class="att-empty-note">Nothing marked yet — subject breakdown will appear here.</div>`;
+      return;
+    }
+    wrap.innerHTML = codes.map(code => {
+      const s = stats.bySubject[code];
+      const pct = s.percent === null ? 0 : Math.round(s.percent);
+      const color = s.percent === null ? 'var(--fg-dim)' : (s.percent >= stats.target ? 'var(--success)' : 'var(--danger)');
+      return `<div class="att-subj-row">
+        <div class="att-subj-name">${s.subject}</div>
+        <div class="att-subj-bar"><div class="att-subj-bar-fill" style="width:${pct}%; background:${color};"></div></div>
+        <div class="att-subj-frac">${s.attended}/${s.total}</div>
+        <div class="att-subj-pct" style="color:${color};">${s.total ? pct + '%' : '—'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderAttHistory() {
+    const wrap = document.getElementById('attHistoryList');
+    const settings = Attendance.getSettings(attUserId());
+    const todayS = Attendance.todayStr();
+    const yesterday = Attendance.toDateStr(Attendance.addDays(new Date(), -1));
+    if (!settings.startDate || settings.startDate > yesterday) {
+      wrap.innerHTML = `<div class="att-empty-note">No earlier days in range yet.</div>`;
+      return;
+    }
+    const occ = Attendance.occurrencesInRange(routine, dayOrder, settings.startDate, yesterday);
+    const byDate = {};
+    occ.forEach(o => { (byDate[o.date] = byDate[o.date] || []).push(o.cls); });
+    const dates = Object.keys(byDate).sort().reverse();
+    const shown = attHistoryExpanded ? dates : dates.slice(0, 5);
+
+    document.getElementById('attToggleHistory').textContent = attHistoryExpanded ? 'Show less' : 'Show more';
+    document.getElementById('attToggleHistory').style.display = dates.length > 5 ? '' : 'none';
+
+    if (!dates.length) {
+      wrap.innerHTML = `<div class="att-empty-note">No earlier days in range yet.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = shown.map(dateStr => {
+      const list = byDate[dateStr];
+      let a = 0, ab = 0, cx = 0;
+      list.forEach(c => {
+        const m = Attendance.getMark(attUserId(), dateStr, c);
+        if (m === 'attended') a++; else if (m === 'absent') ab++; else if (m === 'cancelled') cx++;
+      });
+      const label = new Date(dateStr + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      const summary = `${a} attended · ${ab} absent${cx ? ' · ' + cx + ' cancelled' : ''}`;
+      const rows = list.map(c => `<div class="att-row">
+          <div class="att-row-info">
+            <div class="att-row-time">${formatTime(c.start)} – ${formatTime(c.end)}</div>
+            <div class="att-row-subject">${c.subject}</div>
+            <div class="att-row-code">${c.code}</div>
+          </div>
+          ${attMarkButtons(dateStr, c)}
+        </div>`).join('');
+      return `<div class="att-day-card" data-date="${dateStr}">
+        <div class="att-day-head">
+          <span class="att-day-head-date">${label}</span>
+          <span class="att-day-head-summary">${summary} <i class="fa-solid fa-chevron-down"></i></span>
+        </div>
+        <div class="att-day-body">${rows}</div>
+      </div>`;
+    }).join('');
+
+    wrap.querySelectorAll('.att-day-head').forEach(head => {
+      head.addEventListener('click', () => head.closest('.att-day-card').classList.toggle('open'));
+    });
+    attWireMarkButtons(wrap);
+  }
+
+  function renderAttendanceView() {
+    if (!window.Attendance) return;
+    Attendance.sweepAutoAbsent(attUserId(), routine, dayOrder);
+    renderAttStatsAndProjection();
+    renderAttTodayList();
+    renderAttSubjectTable();
+    renderAttHistory();
+  }
+
+  function initAttendance() {
+    if (!window.Attendance) return;
+    const settings = Attendance.getSettings(attUserId());
+    document.getElementById('attStartDate').value = settings.startDate;
+    document.getElementById('attEndDate').value = settings.endDate;
+    document.getElementById('attTarget').value = settings.target;
+
+    document.getElementById('attSaveSettings').addEventListener('click', () => {
+      const startDate = document.getElementById('attStartDate').value || Attendance.todayStr();
+      const endDate = document.getElementById('attEndDate').value || '';
+      const target = parseFloat(document.getElementById('attTarget').value);
+      Attendance.saveSettings(attUserId(), { startDate, endDate, target: isNaN(target) ? 75 : target });
+      renderAttendanceView();
+    });
+
+    document.getElementById('attToggleHistory').addEventListener('click', () => {
+      attHistoryExpanded = !attHistoryExpanded;
+      renderAttHistory();
+    });
+  }
+
   function initGuideContent() {
     const activeId = window.ACTIVE_USER_ID;
     document.querySelectorAll('[data-guide-for]').forEach(el => {
@@ -929,6 +1364,7 @@
   function init() {
     initUserChip();
     initGuideContent();
+    initAttendance();
     updateClock();
     renderTodayView();
 

@@ -405,6 +405,26 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .toast i { color: var(--warning); }
+
+  /* ===== Compact attendance controls on hero card ===== */
+  .att-mini-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+  .att-mini-track-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--success); color: #06281c; border: none; border-radius: 999px;
+    padding: 10px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    width: 100%;
+  }
+  .att-mini-track-btn.is-tracking { background: var(--danger); color: #2b0a0a; }
+  .att-mini-timer { font-variant-numeric: tabular-nums; margin-left: 4px; }
+  .att-mini-marks { display: flex; gap: 6px; }
+  .att-mini-mark-btn {
+    flex: 1; border: 1px solid var(--border); background: var(--surface-2); color: var(--fg-muted);
+    border-radius: 999px; padding: 8px 6px; font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.3px; cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+  }
+  .att-mini-mark-btn.attended.active { background: rgba(52,211,153,0.18); border-color: var(--success); color: #a7f3d0; }
+  .att-mini-mark-btn.absent.active { background: rgba(248,113,113,0.18); border-color: var(--danger); color: #fecaca; }
+  .att-mini-mark-btn.cancelled.active { background: rgba(251,191,36,0.18); border-color: var(--warning); color: #fde68a; }
 </style>
 </head>
 <body>
@@ -463,6 +483,7 @@
   <div class="toast" id="toast"><i class="fa-solid fa-bell"></i> <span id="toastMsg"></span></div>
 
 <script src="routine-data.js?v=3"></script>
+<script src="attendance.js?v=1"></script>
 <script>
   const routine = window.ROUTINE;
   const dayOrder = window.DAY_ORDER;
@@ -503,6 +524,59 @@
     toastMsg.textContent = msg;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  // ---- Compact attendance controls on the LIVE hero card ----
+  let attMiniTrackingKey = null;
+  let attMiniStartedAt = null;
+
+  function attMiniFmt(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function renderAttMini(live) {
+    const wrap = document.getElementById('attMiniWrap');
+    if (!wrap || !window.Attendance) return;
+    const userId = window.ACTIVE_USER_ID;
+    const dateStr = Attendance.todayStr();
+    const current = Attendance.getMark(userId, dateStr, live);
+    const key = live.code + '::' + live.start;
+    const tracking = attMiniTrackingKey === key;
+    const timerText = tracking ? attMiniFmt(Math.floor((Date.now() - attMiniStartedAt) / 1000)) : '';
+
+    wrap.innerHTML = `
+      <button class="att-mini-track-btn ${tracking ? 'is-tracking' : ''}" id="attMiniTrackBtn">
+        <i class="fa-solid ${tracking ? 'fa-stop' : 'fa-play'}"></i>
+        <span>${tracking ? 'Stop Attendance' : 'Start Attendance'}</span>
+        ${tracking ? `<span class="att-mini-timer">${timerText}</span>` : ''}
+      </button>
+      <div class="att-mini-marks">
+        <button class="att-mini-mark-btn attended ${current === 'attended' ? 'active' : ''}" data-status="attended">Attended</button>
+        <button class="att-mini-mark-btn absent ${current === 'absent' ? 'active' : ''}" data-status="absent">Absent</button>
+        <button class="att-mini-mark-btn cancelled ${current === 'cancelled' ? 'active' : ''}" data-status="cancelled">Cancelled</button>
+      </div>`;
+
+    document.getElementById('attMiniTrackBtn').addEventListener('click', () => {
+      if (attMiniTrackingKey === key) {
+        attMiniTrackingKey = null;
+        attMiniStartedAt = null;
+      } else {
+        Attendance.setMark(userId, dateStr, live, 'attended'); // safe even if Stop is never pressed
+        attMiniTrackingKey = key;
+        attMiniStartedAt = Date.now();
+      }
+      renderAttMini(live);
+    });
+
+    wrap.querySelectorAll('.att-mini-mark-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const status = btn.dataset.status;
+        const now2 = Attendance.getMark(userId, dateStr, live);
+        Attendance.setMark(userId, dateStr, live, now2 === status ? null : status);
+        renderAttMini(live);
+      });
+    });
   }
 
   // ---- Reminder (best-effort local notification, only while this tab is open) ----
@@ -612,7 +686,9 @@
         <div class="countdown-box">
           <span class="countdown-label">Ends in</span>
           <span class="countdown-value live">${fmtDuration(remaining)}</span>
-        </div>`;
+        </div>
+        <div class="att-mini-wrap" id="attMiniWrap"></div>`;
+      renderAttMini(live);
     } else if (next) {
       heroCard.classList.add('is-next');
       heroProgress.style.width = '0%';
@@ -712,6 +788,7 @@
     }
   }
 
+  if (window.Attendance) Attendance.sweepAutoAbsent(window.ACTIVE_USER_ID, routine, dayOrder);
   render();
   setInterval(render, 1000);
 

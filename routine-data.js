@@ -115,8 +115,8 @@ window.ROUTINE_USERS = {
         { subject: 'Mathematics', code: 'MATH O401 SD', teacher: 'SD', room: 'O401', start: '10:10', end: '11:00', type: 'theory' },
         { subject: 'Electrical Engineering', code: 'EE O401 RD', teacher: 'RD', room: 'O401', start: '11:00', end: '11:50', type: 'theory' },
         { subject: 'Electrical Engineering', code: 'EE O401 RD', teacher: 'RD', room: 'O401', start: '11:50', end: '12:40', type: 'theory' },
-        { subject: 'AutoCAD', code: 'AUTO CAD', teacher: '—', room: '—', start: '13:30', end: '14:20', type: 'project' },
-        { subject: 'AutoCAD', code: 'AUTO CAD', teacher: '—', room: '—', start: '14:20', end: '15:10', type: 'project' }
+        { subject: 'AutoCAD', code: 'AUTO CAD', teacher: '—', room: 'O404', start: '13:30', end: '14:20', type: 'project' },
+        { subject: 'AutoCAD', code: 'AUTO CAD', teacher: '—', room: 'O404', start: '14:20', end: '15:10', type: 'project' }
       ],
       Tuesday: [
         { subject: 'Physics', code: 'PH O402 SRK', teacher: 'SRK', room: 'O402', start: '09:20', end: '10:10', type: 'theory' },
