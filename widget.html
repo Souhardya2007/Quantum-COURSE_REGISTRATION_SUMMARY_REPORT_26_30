@@ -438,7 +438,9 @@
       <div class="hero-progress" id="heroProgress" style="width:0%"></div>
     </div>
 
-    <!-- Later today (remaining classes beyond the immediate next one) -->
+    <!-- Later today (all remaining classes; excludes the one already shown
+         in the hero card above, but only when the hero is showing "next" —
+         if the hero is showing a LIVE class, every upcoming class is listed here) -->
     <div id="laterWrap"></div>
 
     <!-- This week at a glance -->
@@ -460,7 +462,7 @@
 
   <div class="toast" id="toast"><i class="fa-solid fa-bell"></i> <span id="toastMsg"></span></div>
 
-<script src="routine-data.js"></script>
+<script src="routine-data.js?v=3"></script>
 <script>
   const routine = window.ROUTINE;
   const dayOrder = window.DAY_ORDER;
@@ -571,7 +573,11 @@
     const live = classes.find(c => nowMin >= toMinutes(c.start) && nowMin < toMinutes(c.end));
     const upcoming = classes.filter(c => toMinutes(c.start) > nowMin);
     const next = upcoming[0] || null;
-    const later = upcoming.slice(1);
+    // The hero card shows either the LIVE class or the NEXT class — never both.
+    // So only drop upcoming[0] from "Later Today" when it's actually the one
+    // being shown in the hero (i.e. nothing is live right now). If a class is
+    // live, upcoming[0] isn't displayed anywhere else, so it must stay in the list.
+    const later = live ? upcoming : upcoming.slice(1);
     const completedCount = classes.length - upcoming.length - (live ? 1 : 0);
 
     // ---- Stats row ----

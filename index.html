@@ -221,6 +221,49 @@ body {
   border: 1px solid rgba(251, 191, 36, 0.2);
 }
 
+.back-to-routine-btn {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: rgba(10, 8, 4, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  transition: all 0.2s ease;
+}
+.back-to-routine-btn:hover { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.5); }
+@media (max-width: 640px) {
+  .back-to-routine-btn { top: auto; bottom: 14px; left: 14px; transform: none; font-size: 11px; padding: 7px 12px; }
+}
+
+.viewer-banner {
+  position: relative;
+  z-index: 50;
+  max-width: 720px;
+  margin: 90px auto 0;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+.viewer-banner a { color: var(--accent); font-weight: 600; text-decoration: underline; }
+@media (max-width: 640px) { .viewer-banner { margin: 70px 14px 0; } }
+
 /* ========== Side Labels ========== */
 .side-labels {
   position: fixed;
@@ -1513,6 +1556,11 @@ body {
 </head>
 <body>
 
+<a href="routine.html" class="back-to-routine-btn" id="backToRoutineBtn">
+  <i class="fa-solid fa-arrow-left"></i> <span id="backToRoutineLabel">My Routine App</span>
+</a>
+<div id="viewerBanner"></div>
+
 <div class="loader" id="loader">
   <div class="loader-content">
     <div class="loader-ring"></div>
@@ -2577,5 +2625,25 @@ if (document.readyState === 'complete') {
 }
 </script>
 
+<script>
+  (function () {
+    try {
+      var id = (window.localStorage.getItem('routineUserId') || '').trim().toUpperCase();
+      var label = document.getElementById('backToRoutineLabel');
+      var banner = document.getElementById('viewerBanner');
+      if (id === 'SOUHARDYA0106') {
+        if (label) label.textContent = 'Back to My Routine';
+        if (banner) banner.innerHTML =
+          '<div class="viewer-banner">This detailed report was built from Quantum\'s APC Political Science course registration — ' +
+          'there isn\'t an equivalent report for the NSEC CSE syllabus yet. Your own weekly class routine is on the ' +
+          '<a href="routine.html">Routine page</a>.</div>';
+      } else if (id === 'QUANTUM0106') {
+        if (label) label.textContent = 'Back to My Routine';
+      } else {
+        if (label) label.textContent = 'Open Routine App';
+      }
+    } catch (e) { /* localStorage unavailable — leave defaults */ }
+  })();
+</script>
 </body>
 </html>
