@@ -248,6 +248,23 @@
   .routine-details { display: grid; gap: 8px; font-size: 0.85rem; color: var(--fg-muted); }
   .routine-detail { display: flex; align-items: center; gap: 10px; }
   .routine-detail i { width: 16px; color: var(--fg-dim); }
+  .room-edit-row { justify-content: space-between; }
+  .room-edit-left { display: flex; align-items: center; gap: 10px; }
+  .room-edit-btn {
+    background: none; border: none; color: var(--fg-dim); cursor: pointer;
+    padding: 4px 6px; border-radius: 6px; font-size: 0.78rem;
+  }
+  .room-edit-btn:hover { color: var(--accent); background: var(--surface-2); }
+  .room-edit-input {
+    background: var(--surface-2); border: 1px solid var(--accent); border-radius: 6px;
+    padding: 4px 8px; color: var(--fg); font-family: inherit; font-size: 0.85rem; width: 90px;
+  }
+  .room-edit-save, .room-edit-cancel {
+    background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 6px;
+  }
+  .room-edit-save { color: var(--success); }
+  .room-edit-cancel { color: var(--danger); }
+  .room-edit-save:hover, .room-edit-cancel:hover { background: var(--surface-2); }
   /* Guide */
   .guide-container { max-width: 920px; margin: 0 auto; }
   .guide-hero {
@@ -481,6 +498,25 @@
   .att-day-body { display: none; flex-direction: column; gap: 8px; }
   .att-day-card.open .att-day-body { display: flex; }
   .att-empty-note { color: var(--fg-dim); font-size: 0.85rem; padding: 20px 4px; text-align: center; }
+
+  .att-holiday-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .att-holiday-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+  }
+  .att-holiday-info { display: flex; flex-direction: column; gap: 2px; }
+  .att-holiday-label { font-weight: 700; font-size: 0.85rem; color: var(--fg); }
+  .att-holiday-range { font-size: 0.75rem; color: var(--fg-dim); }
+  .att-holiday-remove {
+    background: none; border: 1px solid var(--border); color: var(--danger);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 0.78rem; font-family: inherit;
+  }
+  .att-holiday-remove:hover { background: rgba(248,113,113,0.1); }
+  .att-day-holiday-tag {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--warning); background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 999px; padding: 2px 8px; margin-left: 8px;
+  }
 </style>
 </head>
 <body>
@@ -580,6 +616,28 @@
           </label>
           <button class="att-btn att-btn-primary" id="attSaveSettings"><i class="fa-solid fa-check"></i> Save</button>
         </div>
+      </div>
+
+      <div class="att-card">
+        <div class="att-card-title"><i class="fa-solid fa-umbrella-beach"></i> Holidays</div>
+        <p style="font-size: 0.8rem; color: var(--fg-dim); margin: -6px 0 14px;">
+          Mark a day (or a whole range, set up in advance — e.g. Puja vacation) as a holiday and every class in it is
+          automatically marked Cancelled, so it won't count against your attendance. Remove a holiday any time to undo it.
+        </p>
+        <div class="att-settings-row">
+          <label>From
+            <input type="date" id="holStart">
+          </label>
+          <label>To <span class="att-optional">(optional — same day if blank)</span>
+            <input type="date" id="holEnd">
+          </label>
+          <label>Label <span class="att-optional">(optional)</span>
+            <input type="text" id="holLabel" placeholder="e.g. Durga Puja">
+          </label>
+          <button class="att-btn att-btn-primary" id="holAdd"><i class="fa-solid fa-plus"></i> Mark Holiday</button>
+          <button class="att-btn att-btn-ghost" id="holToday"><i class="fa-solid fa-calendar-day"></i> Mark Today</button>
+        </div>
+        <div id="holList" class="att-holiday-list"></div>
       </div>
 
       <div class="att-stats-grid" id="attStatsGrid"></div>
@@ -798,8 +856,8 @@
     <a href="widget.html" class="btn btn-primary btn-small"><i class="fa-solid fa-bolt"></i> <span class="full">Live Widget</span></a>
   </div>
 
-<script src="routine-data.js?v=3"></script>
-<script src="attendance.js?v=1"></script>
+<script src="routine-data.js?v=4"></script>
+<script src="attendance.js?v=4"></script>
 <script>
   /* Routine data now lives in routine-data.js so index.html's widget and this
      page always read the exact same schedule. */
@@ -1003,10 +1061,46 @@
         <div class="routine-code">${c.code}</div>
         <div class="routine-details">
           <div class="routine-detail"><i class="fa-solid fa-user"></i> ${c.teacher}</div>
-          <div class="routine-detail"><i class="fa-solid fa-location-dot"></i> ${c.room}</div>
+          <div class="routine-detail room-edit-row" data-day="${day}" data-code="${c.code.replace(/"/g, '&quot;')}" data-start="${c.start}">
+            <span class="room-edit-left"><i class="fa-solid fa-location-dot"></i> <span class="room-display">${c.room}</span></span>
+            <button class="room-edit-btn" title="Edit room"><i class="fa-solid fa-pen"></i></button>
+          </div>
         </div>
       </div>
     `).join('');
+    wireRoomEditButtons(grid);
+  }
+
+  function wireRoomEditButtons(container) {
+    container.querySelectorAll('.room-edit-row').forEach(row => {
+      const btn = row.querySelector('.room-edit-btn');
+      btn.addEventListener('click', () => {
+        const dayName = row.dataset.day, code = row.dataset.code, start = row.dataset.start;
+        const cls = (routine[dayName] || []).find(c => c.code === code && c.start === start);
+        if (!cls) return;
+        const currentRoom = cls.room === '—' ? '' : cls.room;
+        row.innerHTML = `
+          <input type="text" class="room-edit-input" value="${currentRoom.replace(/"/g, '&quot;')}" placeholder="e.g. O401">
+          <span>
+            <button class="room-edit-save" title="Save"><i class="fa-solid fa-check"></i></button>
+            <button class="room-edit-cancel" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+          </span>`;
+        const input = row.querySelector('.room-edit-input');
+        input.focus();
+        input.select();
+        const save = () => {
+          const val = input.value.trim();
+          Attendance.setRoomOverride(attUserId(), routine, dayOrder, dayName, cls, val || '—');
+          renderFullView(activeDay);
+        };
+        row.querySelector('.room-edit-save').addEventListener('click', save);
+        row.querySelector('.room-edit-cancel').addEventListener('click', () => renderFullView(activeDay));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') save();
+          if (e.key === 'Escape') renderFullView(activeDay);
+        });
+      });
+    });
   }
 
   /* ============ CLOCK ============ */
@@ -1198,13 +1292,19 @@
     const dateStr = Attendance.todayStr();
     const now = nowInMinutes();
     const classes = (routine[todayName] || []).slice().sort((a, b) => parseTime(a.start) - parseTime(b.start));
+    const todayIsHoliday = Attendance.isHoliday(attUserId(), dateStr);
 
     if (!classes.length) {
       wrap.innerHTML = `<div class="att-empty-note">No classes scheduled today.</div>`;
       return;
     }
 
-    wrap.innerHTML = classes.map(c => {
+    const holidayNotice = todayIsHoliday
+      ? `<div class="att-projection safe" style="margin-bottom:14px;"><i class="fa-solid fa-umbrella-beach"></i>
+          <div>Today is marked as a holiday — every class below has been set to Cancelled.</div></div>`
+      : '';
+
+    wrap.innerHTML = holidayNotice + classes.map(c => {
       const status = getClassStatus(c, now);
       const isLive = status === 'live';
       return `<div class="att-row ${isLive ? 'is-live' : ''}">
@@ -1300,6 +1400,7 @@
       });
       const label = new Date(dateStr + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
       const summary = `${a} attended · ${ab} absent${cx ? ' · ' + cx + ' cancelled' : ''}`;
+      const holidayTag = Attendance.isHoliday(attUserId(), dateStr) ? `<span class="att-day-holiday-tag">Holiday</span>` : '';
       const rows = list.map(c => `<div class="att-row">
           <div class="att-row-info">
             <div class="att-row-time">${formatTime(c.start)} – ${formatTime(c.end)}</div>
@@ -1310,7 +1411,7 @@
         </div>`).join('');
       return `<div class="att-day-card" data-date="${dateStr}">
         <div class="att-day-head">
-          <span class="att-day-head-date">${label}</span>
+          <span class="att-day-head-date">${label}${holidayTag}</span>
           <span class="att-day-head-summary">${summary} <i class="fa-solid fa-chevron-down"></i></span>
         </div>
         <div class="att-day-body">${rows}</div>
@@ -1323,6 +1424,33 @@
     attWireMarkButtons(wrap);
   }
 
+  function renderAttHolidays() {
+    const wrap = document.getElementById('holList');
+    const list = Attendance.getHolidays(attUserId());
+    if (!list.length) {
+      wrap.innerHTML = `<div class="att-empty-note">No holidays marked yet.</div>`;
+      return;
+    }
+    wrap.innerHTML = list.map(h => {
+      const startLabel = new Date(h.start + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const endLabel = new Date(h.end + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const rangeText = h.start === h.end ? startLabel : `${startLabel} – ${endLabel}`;
+      return `<div class="att-holiday-item">
+        <div class="att-holiday-info">
+          <div class="att-holiday-label">${h.label || 'Holiday'}</div>
+          <div class="att-holiday-range">${rangeText}</div>
+        </div>
+        <button class="att-holiday-remove" data-id="${h.id}"><i class="fa-solid fa-trash"></i> Remove</button>
+      </div>`;
+    }).join('');
+    wrap.querySelectorAll('.att-holiday-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Attendance.removeHoliday(attUserId(), routine, dayOrder, btn.dataset.id);
+        renderAttendanceView();
+      });
+    });
+  }
+
   function renderAttendanceView() {
     if (!window.Attendance) return;
     Attendance.sweepAutoAbsent(attUserId(), routine, dayOrder);
@@ -1330,6 +1458,7 @@
     renderAttTodayList();
     renderAttSubjectTable();
     renderAttHistory();
+    renderAttHolidays();
   }
 
   function initAttendance() {
@@ -1350,6 +1479,24 @@
     document.getElementById('attToggleHistory').addEventListener('click', () => {
       attHistoryExpanded = !attHistoryExpanded;
       renderAttHistory();
+    });
+
+    document.getElementById('holAdd').addEventListener('click', () => {
+      const start = document.getElementById('holStart').value;
+      if (!start) { alert('Pick a start date first.'); return; }
+      const end = document.getElementById('holEnd').value || start;
+      const label = document.getElementById('holLabel').value.trim();
+      Attendance.addHoliday(attUserId(), routine, dayOrder, start, end, label);
+      document.getElementById('holStart').value = '';
+      document.getElementById('holEnd').value = '';
+      document.getElementById('holLabel').value = '';
+      renderAttendanceView();
+    });
+
+    document.getElementById('holToday').addEventListener('click', () => {
+      const today = Attendance.todayStr();
+      Attendance.addHoliday(attUserId(), routine, dayOrder, today, today, 'Holiday');
+      renderAttendanceView();
     });
   }
 

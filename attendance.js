@@ -137,8 +137,14 @@ window.Attendance = (function () {
     occ.forEach(function (o) {
       var status = map[classKey(o.date, o.cls)];
       if (!status) return;
-      if (!bySubject[o.cls.code]) bySubject[o.cls.code] = { subject: o.cls.subject, attended: 0, absent: 0, cancelled: 0 };
-      var s = bySubject[o.cls.code];
+      // Grouped by subject NAME (not the per-day class code) so e.g. Monday's
+      // "MATH O401 SD" and Tuesday's "MATH O402 SD" both roll up under one
+      // "Mathematics" row instead of showing as two separate subjects just
+      // because the room/code differs day to day. Lab vs theory still stay
+      // separate rows since they have different subject names (e.g. "Physics"
+      // vs "Physics Lab").
+      if (!bySubject[o.cls.subject]) bySubject[o.cls.subject] = { subject: o.cls.subject, attended: 0, absent: 0, cancelled: 0 };
+      var s = bySubject[o.cls.subject];
       if (status === 'attended') { attended++; s.attended++; }
       else if (status === 'absent') { absent++; s.absent++; }
       else if (status === 'cancelled') { cancelled++; s.cancelled++; }
@@ -220,6 +226,108 @@ window.Attendance = (function () {
     return result;
   }
 
+  /* ============ ROOM OVERRIDES ============
+     Lets a class's room be corrected/added from the UI without touching
+     code. Stored per-person (keyed by whichever routine it belongs to) and
+     applied by mutating the live routine object in place, so every view
+     (widget + full routine) picks up the correction automatically with no
+     extra plumbing — they all just read cls.room as usual.
+  ============================================================ */
+  var ROOM_OVERRIDE_PREFIX = 'roomOverrides_';
+
+  function getRoomOverrides(userId) {
+    try {
+      var raw = window.localStorage.getItem(ROOM_OVERRIDE_PREFIX + userId);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveRoomOverrides(userId, map) {
+    window.localStorage.setItem(ROOM_OVERRIDE_PREFIX + userId, JSON.stringify(map));
+  }
+  function roomOverrideKey(dayName, cls) { return dayName + '::' + cls.code + '::' + cls.start; }
+
+  function applyRoomOverrides(routine, userId, dayOrder) {
+    if (!routine || !dayOrder) return;
+    var map = getRoomOverrides(userId);
+    dayOrder.forEach(function (dayName) {
+      (routine[dayName] || []).forEach(function (cls) {
+        var key = roomOverrideKey(dayName, cls);
+        if (Object.prototype.hasOwnProperty.call(map, key)) cls.room = map[key];
+      });
+    });
+  }
+
+  // newRoom '' or '—' clears the override back to the original sheet value
+  // on next full data reload (the in-memory object is updated immediately either way).
+  function setRoomOverride(userId, routine, dayOrder, dayName, cls, newRoom) {
+    var map = getRoomOverrides(userId);
+    var key = roomOverrideKey(dayName, cls);
+    map[key] = newRoom;
+    saveRoomOverrides(userId, map);
+    cls.room = newRoom;
+  }
+
+  /* ============ HOLIDAYS ============
+     Marking a day (or a whole date range, set up in advance) as a holiday
+     force-sets every class occurrence in that range to 'cancelled' — so it
+     doesn't count against attendance. Removing a holiday clears those
+     'cancelled' marks back to unset within that range (does not touch marks
+     with any other status, so it won't clobber something you separately and
+     deliberately marked).
+  ============================================================ */
+  var HOLIDAYS_PREFIX = 'holidays_';
+
+  function getHolidays(userId) {
+    try {
+      var raw = window.localStorage.getItem(HOLIDAYS_PREFIX + userId);
+      var list = raw ? JSON.parse(raw) : [];
+      return list.slice().sort(function (a, b) { return a.start.localeCompare(b.start); });
+    } catch (e) { return []; }
+  }
+  function saveHolidays(userId, list) {
+    window.localStorage.setItem(HOLIDAYS_PREFIX + userId, JSON.stringify(list));
+  }
+
+  function addHoliday(userId, routine, dayOrder, startDate, endDate, label) {
+    var end = endDate || startDate;
+    var list = getHolidays(userId);
+    var id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    list.push({ id: id, start: startDate, end: end, label: label || '' });
+    saveHolidays(userId, list);
+
+    var occ = occurrencesInRange(routine, dayOrder, startDate, end);
+    var map = getMarksMap(userId);
+    occ.forEach(function (o) { map[classKey(o.date, o.cls)] = 'cancelled'; });
+    saveMarksMap(userId, map);
+    return id;
+  }
+
+  function removeHoliday(userId, routine, dayOrder, holidayId) {
+    var list = getHolidays(userId);
+    var h = list.find(function (x) { return x.id === holidayId; });
+    if (!h) return;
+    saveHolidays(userId, list.filter(function (x) { return x.id !== holidayId; }));
+
+    var occ = occurrencesInRange(routine, dayOrder, h.start, h.end);
+    var map = getMarksMap(userId);
+    occ.forEach(function (o) {
+      var key = classKey(o.date, o.cls);
+      if (map[key] === 'cancelled') delete map[key];
+    });
+    saveMarksMap(userId, map);
+  }
+
+  function isHoliday(userId, dateStr) {
+    return getHolidays(userId).some(function (h) { return dateStr >= h.start && dateStr <= h.end; });
+  }
+
+  // Apply saved room overrides to the live routine data as soon as this
+  // module loads (routine-data.js has already set window.ROUTINE by then,
+  // since attendance.js is always included right after it).
+  if (window.ROUTINE && window.DAY_ORDER && window.ACTIVE_USER_ID) {
+    applyRoomOverrides(window.ROUTINE, window.ACTIVE_USER_ID, window.DAY_ORDER);
+  }
+
   return {
     todayStr: todayStr,
     toDateStr: toDateStr,
@@ -232,6 +340,12 @@ window.Attendance = (function () {
     occurrencesInRange: occurrencesInRange,
     sweepAutoAbsent: sweepAutoAbsent,
     computeStats: computeStats,
-    computeProjection: computeProjection
+    computeProjection: computeProjection,
+    setRoomOverride: setRoomOverride,
+    getRoomOverrides: getRoomOverrides,
+    addHoliday: addHoliday,
+    removeHoliday: removeHoliday,
+    getHolidays: getHolidays,
+    isHoliday: isHoliday
   };
 })();

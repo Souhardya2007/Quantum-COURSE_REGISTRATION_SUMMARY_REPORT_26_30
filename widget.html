@@ -482,8 +482,8 @@
 
   <div class="toast" id="toast"><i class="fa-solid fa-bell"></i> <span id="toastMsg"></span></div>
 
-<script src="routine-data.js?v=3"></script>
-<script src="attendance.js?v=1"></script>
+<script src="routine-data.js?v=4"></script>
+<script src="attendance.js?v=4"></script>
 <script>
   const routine = window.ROUTINE;
   const dayOrder = window.DAY_ORDER;
@@ -579,28 +579,33 @@
     });
   }
 
-  // ---- Reminder (best-effort local notification, only while this tab is open) ----
-  let reminderTimer = null;
-  let reminderForCode = null;
-
-  function clearReminder() {
-    if (reminderTimer) clearTimeout(reminderTimer);
-    reminderTimer = null;
-    reminderForCode = null;
+  // ---- Reminder ----
+  // Persisted in localStorage (survives reloads) and re-checked every render()
+  // tick (every second, plus whenever the tab regains focus) instead of
+  // relying on one long-lived setTimeout — mobile browsers throttle or kill
+  // long background timers, which is why the old version silently missed
+  // the 5-minute mark. Re-checking on a short cycle catches it either way,
+  // and even fires a "catch-up" notice on reopen if the window was missed
+  // while the tab was closed/backgrounded (as long as it's not too late).
+  function localDateStr() {
+    if (window.Attendance) return Attendance.todayStr();
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-
-  function armReminder(cls, secondsUntilStart) {
-    clearReminder();
-    const leadSeconds = 5 * 60;
-    const fireIn = Math.max(0, (secondsUntilStart - leadSeconds));
-    reminderForCode = cls.code + cls.start;
-    if (secondsUntilStart <= leadSeconds) {
-      // Less than 5 min away already — notify almost immediately.
-      reminderTimer = setTimeout(() => fireReminder(cls), 1500);
-    } else {
-      reminderTimer = setTimeout(() => fireReminder(cls), fireIn * 1000);
-    }
-    showToast(`We'll remind you 5 min before ${cls.subject.split('(')[0].trim()}`);
+  function reminderKey() { return 'reminderState_' + (window.ACTIVE_USER_ID || 'default'); }
+  function getReminderState() {
+    try {
+      const raw = localStorage.getItem(reminderKey());
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function saveReminderState(state) {
+    if (state) localStorage.setItem(reminderKey(), JSON.stringify(state));
+    else localStorage.removeItem(reminderKey());
+  }
+  function isReminderArmedFor(cls) {
+    const s = getReminderState();
+    return !!(s && s.date === localDateStr() && s.code === cls.code && s.start === cls.start);
   }
 
   function fireReminder(cls) {
@@ -611,10 +616,28 @@
     showToast(`⏰ ${cls.subject.split('(')[0].trim()} starts in 5 min — ${cls.room}`);
   }
 
+  // Runs every render() tick. Fires the moment we're within 5 minutes of
+  // start; if that window was missed entirely (tab was closed/backgrounded),
+  // still fires a late catch-up as long as class hasn't started more than
+  // 10 minutes ago — otherwise just clears the stale reminder quietly.
+  function checkReminder(nowSec) {
+    const s = getReminderState();
+    if (!s || s.fired) return;
+    if (s.date !== localDateStr()) { saveReminderState(null); return; }
+    const startSec = toMinutes(s.start) * 60;
+    const secondsUntil = startSec - nowSec;
+    if (secondsUntil <= 300 && secondsUntil > -600) {
+      fireReminder({ code: s.code, start: s.start, subject: s.subject, room: s.room });
+      s.fired = true;
+      saveReminderState(s);
+    } else if (secondsUntil <= -600) {
+      saveReminderState(null);
+    }
+  }
+
   async function toggleReminder(cls) {
-    const key = cls.code + cls.start;
-    if (reminderForCode === key) {
-      clearReminder();
+    if (isReminderArmedFor(cls)) {
+      saveReminderState(null);
       showToast('Reminder cancelled');
       render();
       return;
@@ -622,10 +645,8 @@
     if ('Notification' in window && Notification.permission !== 'granted') {
       try { await Notification.requestPermission(); } catch (e) {}
     }
-    const startSec = toMinutes(cls.start) * 60;
-    const now = new Date();
-    const nowSec = (now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds();
-    armReminder(cls, startSec - nowSec);
+    saveReminderState({ date: localDateStr(), code: cls.code, start: cls.start, subject: cls.subject, room: cls.room, fired: false });
+    showToast(`We'll remind you 5 min before ${cls.subject.split('(')[0].trim()}`);
     render();
   }
   window.__toggleReminder = toggleReminder;
@@ -653,6 +674,8 @@
     // live, upcoming[0] isn't displayed anywhere else, so it must stay in the list.
     const later = live ? upcoming : upcoming.slice(1);
     const completedCount = classes.length - upcoming.length - (live ? 1 : 0);
+
+    checkReminder(nowSec);
 
     // ---- Stats row ----
     statsRow.innerHTML = `
@@ -694,8 +717,7 @@
       heroProgress.style.width = '0%';
       const startSec = toMinutes(next.start) * 60;
       const remaining = startSec - nowSec;
-      const key = next.code + next.start;
-      const armed = reminderForCode === key;
+      const armed = isReminderArmedFor(next);
       heroContent.innerHTML = `
         <div class="hero-top-row">
           <span class="status-chip next"><i class="fa-solid fa-hourglass-half"></i> Up next</span>
